@@ -39,6 +39,27 @@ Your own data is not part of this download. Copy these folders to another drive 
 
 After reinstalling, put them back in Documents before you turn the plugins on. If you used another backup folder, put it back in the same place and choose it again in Game Toolkit. Other plugin settings may return to their defaults.
 
+## When Steam updates
+
+Most Steam updates should not affect these plugins, but one that changes a part of Steam a plugin relies on can break it until it is fixed.
+
+| Risk | Plugins | Why |
+| --- | --- | --- |
+| Most likely to break | Plugins Tab, Surplus Finder, Game Toolkit's button and size display, What Changed's item on game pages | They add things to Steam's own pages |
+| Could break | Delisted Shelf, Achievement Alert, Playtime History, Moonlight Launcher | They rely on information or features inside Steam, which change less often |
+| Least likely | Leftover Cleaner, Game Toolkit's save backups | They mostly work with files on your PC |
+
+Steam's inventory is a web page, so it can change at any time, even without a Steam update.
+
+A large Steam update can also break Millennium itself. Plugins and themes then stop working until Millennium is updated.
+
+A broken plugin usually shows up as a missing button, an empty list or an error message. Save backups and recorded play time are ordinary files in Documents, so they stay there, but play time may not be recorded while Playtime History is broken.
+
+These plugins do not update themselves. If one stops working:
+
+1. Check for a Millennium update first, especially if every plugin stopped at once.
+2. Look here for a newer version of the plugin. Copy its `.star` file over the old one, as in [Install](#install), then choose **Steam > Exit** and open Steam again.
+
 ## Status
 
 These are early versions. They pass their own tests, but most have had little or no use in a real Steam client yet. Surplus Finder's inventory view and Plugins Tab are the newest and least proven.
