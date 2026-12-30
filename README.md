@@ -9,7 +9,7 @@ Nine plugins for [Millennium](https://steambrew.app), the Steam client mod frame
 | Leftover Cleaner | Finds folders left by uninstalled games, and shader caches, and moves them to the Recycle Bin |
 | What Changed | Lists a game's updates since you last played it |
 | Playtime History | Charts your play time by day, week or month, from the day you turn it on |
-| Surplus Finder | Marks spare cards, backgrounds and emoticons in your Steam inventory, and can show only those. It cannot sell or trade |
+| Surplus Finder | Marks spare cards, backgrounds and emoticons in your Steam inventory, shows which card sets you can finish or craft, and estimates what your inventory is worth. Its Sell button opens Steam's own sell window, where you set the price and confirm |
 | Delisted Shelf | Collects your games that are no longer sold on Steam, with a switch to include family shared games |
 | Achievement Alert | Tells you when a game you finished gets new achievements |
 | Moonlight Launcher | Streams a game from another PC with Moonlight. See [its setup guide](plugins/moonlight-launcher/SETUP.md) |
@@ -20,6 +20,24 @@ Also here:
 - **Red name:** a small style that always shows your own name in red. See [Red name](#red-name).
 
 ## Install
+
+### With the setup script
+
+It installs Steam and Millennium if they are missing, then the plugins, the red name and, if you want it, the [Windows 7 volume mixer](https://github.com/Stepl0l/BringBackWin7Volume). It can also restore a backup made by the same script. You still sign in to Steam and follow Millennium's own installer.
+
+1. On this page, choose **Code > Download ZIP**.
+2. Right-click the ZIP and choose **Extract All**.
+3. In the extracted folder, double-click `Setup.cmd` and type **1**. If Windows warns that it does not know the file, choose **More info > Run anyway**.
+
+Or paste this into PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/Stepl0l/millennium-plugins/main/setup.ps1 | iex
+```
+
+The script is new. Its backup, restore and plugin steps are tested, but its Steam, Millennium and volume mixer installs have not been tried on a fresh PC yet. If it stops, use the steps below.
+
+### By hand
 
 These steps also work after reinstalling Windows.
 
@@ -48,12 +66,18 @@ For another colour, change `#ff3b3b`.
 
 ### Before you wipe a PC
 
-Your own data is not part of this download. Copy these folders to another drive or the cloud:
+Run `Setup.cmd` and type **2** to back up your save backups, play time, plugins, themes and Millennium settings. Choose another drive or a cloud folder.
+
+To do it by hand instead, copy these folders to another drive or the cloud:
 
 - `Documents\Game Toolkit Backups`: save backups and launch profiles. If you chose another backup folder, copy that too.
 - `Documents\Steam Playtime History`: your recorded play time.
 
 After reinstalling, put them back in Documents before you turn the plugins on. If you used another backup folder, put it back in the same place and choose it again in Game Toolkit. Other plugin settings may return to their defaults.
+
+## Screenshots in Game Toolkit
+
+Each new screenshot is copied to `Pictures\Steam Screenshots`, with a folder for each game. **From version 0.8.0, Steam's own file is then deleted**, once the copy is confirmed to be identical. To keep both, turn on **Also keep them in Steam** in Game Toolkit's settings. You need Steam's file to share a screenshot on Steam. Screenshots taken before 0.8.0 are never deleted.
 
 ## When Steam updates
 
@@ -78,7 +102,7 @@ These plugins do not update themselves. If one stops working:
 
 ## Status
 
-These are early versions. They pass their own tests, but most have had little or no use in a real Steam client yet. Surplus Finder's inventory view, Plugins Tab and Game Toolkit's starting volume are the newest and least proven.
+These are early versions. They pass their own tests, but most have had little or no use in a real Steam client yet. Surplus Finder's inventory view and Sell button, Plugins Tab and Game Toolkit's starting volume and screenshot clean-up are the newest and least proven.
 
 ## Build
 

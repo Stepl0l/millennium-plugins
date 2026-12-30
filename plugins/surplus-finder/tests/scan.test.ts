@@ -51,7 +51,7 @@ const have = (entries: Entry[]) => {
 	client = (after) => ({ result: 1, fields: page(after) });
 };
 beforeEach(() => {
-	[waits, sent, webCalls, version, full] = [[], [], [], '0.2.0', false];
+	[waits, sent, webCalls, version, full] = [[], [], [], '0.3.0', false];
 	store.clear();
 	web = () => '403\nnull';
 	badges = () => ({ result: 1, fields: { player_level: 1, badges: [] } });
@@ -68,6 +68,7 @@ beforeEach(() => {
 			}),
 		},
 	};
+	g.badgeStore = undefined;
 	g.SteamClient = { Settings: { GetCurrentLanguage: async () => 'english' } };
 	have([{ classid: '1', copies: 3 }]);
 	load();
@@ -95,7 +96,7 @@ test('5,000 items through the client: paged, with pauses, then badges', async ()
 	expect([problem, result!.read, result!.items.length, webCalls.length]).toEqual([undefined, 5000, 1250, 0]);
 	expect(sent.filter((name) => name.startsWith('Econ')).length).toBe(5);
 	expect(waits.filter((ms) => ms === 1500).length).toBe(4);
-	expect(waits.filter((ms) => ms === 250).length).toBe(result!.games);
+	expect(waits.filter((ms) => ms === 250).length).toBe(result!.games + 2); // Two more before it gives up on card lists.
 	expect(seen.some((text) => /1.000 of 5.000/.test(text)) && seen.some((text) => text.startsWith('Checking badge levels: 2 of'))).toBe(true);
 	expect(new Set(sent)).toEqual(new Set(['Econ.GetInventoryItemsWithDescriptions#1', 'Player.GetGameBadgeLevels#1']));
 });
@@ -104,6 +105,23 @@ test('badge levels: foil is told apart and other badge series are ignored', asyn
 	badges = () => ({ result: 1, fields: { badges: [{ level: 5, series: 1, border_color: 0 }, { level: 1, series: 2, border_color: 1 }] } });
 	await check();
 	expect(getState().result!.items.map((x) => [x.classid, x.spare, x.level])).toEqual([['1', 1, 5], ['2', 1, 0]]);
+});
+const five = (copies: number, more: object = {}) => Array.from({ length: 5 }, (_, i) => ({ classid: String(i + 1), copies, name: `Card ${i + 1}`, ...more }));
+test('card sets come from the client, are saved, and only useful games are asked for', async () => {
+	const asked: number[] = [];
+	g.badgeStore = { GetBadgeData: (appid: number) => (asked.push(appid), asked.length < 3 ? {} : { rgCards: Array.from({ length: 5 }, (_, i) => ({ strTitle: `Card ${i + 1}`, strName: '', strMarketHash: `10-Card ${i + 1}` })) }) };
+	have([...five(3), { classid: '9', copies: 9, appid: 11 }]);
+	await check();
+	expect([...new Set(asked)]).toEqual([10]);
+	expect(getState().result!.sets).toEqual([{ appid: 10, game: 'Game 10', foil: false, have: 5, size: 5, ready: 3 }]);
+	expect(getState().result!.items.map((x) => x.classid)).toEqual(['9']);
+	load();
+	expect(getState().result!.sets!.length).toBe(1);
+});
+test('no card list: the rest of the check still works, and says how many are missing', async () => {
+	have(five(2));
+	await check();
+	expect([getState().problem, getState().result!.sets, getState().result!.unreadSets, getState().result!.items.length]).toEqual([undefined, [], 1, 5]);
 });
 test('unreadable badges: duplicates only, and it stops asking', async () => {
 	have(Array.from({ length: 9 }, (_, i) => ({ classid: String(i + 1), copies: 2, appid: 10 + i })));

@@ -1,13 +1,13 @@
 // The few Steam client internals this plugin relies on, kept in one place because a Steam update may change them.
-// Everything here only reads. Exactly two of Steam's services are used: the inventory and a game's badge levels.
+// Everything here only reads: the inventory, a game's badge levels, and the list of cards in a game's set.
 import { findModuleExport } from 'millennium';
-import { ChangedFormat, readPage, type Levels, type Page } from './inventory';
+import { ChangedFormat, readPage, type Card, type Levels, type Page } from './inventory';
 import { RequestMessage, ResponseMessage } from './wire';
 
 const w = window as any;
 
 /** Must match backend/main.lua and millennium.toml. */
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 const APP = 753; // Steam's own items…
 const CONTEXT = 6; // …of the community kind: cards, backgrounds, emoticons.
@@ -150,11 +150,35 @@ export async function badgeLevels(appid: number): Promise<Levels> {
 	return levels;
 }
 
+const CARDS_MS = 10_000;
+
+/** The cards in one game's set, from the client's own badge store. It fetches them when asked and then keeps them. */
+export async function cardList(appid: number): Promise<Card[]> {
+	const store = w.badgeStore;
+	if (typeof store?.GetBadgeData !== 'function') throw new SteamProblem('unavailable', 'no badge store');
+	for (const end = Date.now() + CARDS_MS; Date.now() < end; await new Promise((done) => setTimeout(done, 200))) {
+		const cards = store.GetBadgeData(appid)?.rgCards;
+		if (!cards?.length) continue;
+		return Array.from(cards, (card: any): Card => {
+			const names = [card.strTitle, card.strName, String(card.strMarketHash ?? '').replace(/^\d+-/, '')].filter((name) => typeof name === 'string' && name);
+			return { title: names[0] ?? '', names };
+		});
+	}
+	throw new SteamProblem('unavailable', 'no card list');
+}
+
 export const imageUrl = (icon: string) => `https://steamcommunity.com/economy/image/${icon}/96fx96f`;
 
 /** Opens Steam's own inventory page, at one item if given, and closes the side panel that would cover it. */
 export function openInventory(from: Document, assetid = ''): void {
-	const url = `https://steamcommunity.com/profiles/${steamId()}/inventory/#${APP}_${CONTEXT}${assetid && `_${assetid}`}`;
+	openPage(from, `inventory/#${APP}_${CONTEXT}${assetid && `_${assetid}`}`);
+}
+
+/** Opens Steam's own page for a badge, where it can be crafted. */
+export const openBadge = (from: Document, appid: number, foil: boolean) => openPage(from, `gamecards/${appid}/${foil ? '?border=1' : ''}`);
+
+function openPage(from: Document, path: string): void {
+	const url = `https://steamcommunity.com/profiles/${steamId()}/${path}`;
 	const open = () => {
 		if (typeof w.MainWindowBrowserManager?.ShowURL === 'function') w.MainWindowBrowserManager.ShowURL(url);
 		else w.SteamClient.URL.ExecuteSteamURL(`steam://openurl/${url}`);

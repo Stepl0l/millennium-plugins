@@ -1,9 +1,9 @@
 [plugin]
 id = "local.surplus-finder"
 name = "Surplus Finder"
-version = "0.2.0"
+version = "0.3.0"
 author = "Local"
-description = "Marks duplicate items and cards you no longer need in your inventory."
+description = "Finds spare items in your inventory, helps you sell them, and shows card sets you can craft."
 
 [backend]
 entry = "backend/main.lua"

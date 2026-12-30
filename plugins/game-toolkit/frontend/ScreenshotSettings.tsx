@@ -1,12 +1,13 @@
 import { DialogButton, ToggleField } from 'millennium';
 import { useEffect, useState } from 'react';
-import { autoCopy, copyGame, listScreenshotGames } from './screenshots';
+import { autoCopy, copyGame, keepInSteam, listScreenshotGames } from './screenshots';
 import { openFolder } from './steam';
 
 const button = { width: 'auto', minWidth: 0, flex: 'none', padding: '0 16px' };
 
 export function ScreenshotSettings() {
 	const [automatic, setAutomatic] = useState(autoCopy.get());
+	const [keep, setKeep] = useState(keepInSteam.get());
 	const [folder, setFolder] = useState<string>();
 	const [busy, setBusy] = useState(false);
 	const [status, setStatus] = useState('Saved in Pictures, in Steam Screenshots, with a folder for each game');
@@ -49,13 +50,24 @@ export function ScreenshotSettings() {
 		<div style={{ marginTop: '24px' }}>
 			<ToggleField
 				label="Copy new screenshots to Pictures"
-				description="Each screenshot you take is also saved in a folder named after its game. Steam keeps the original."
+				description="Each screenshot you take is saved in a folder named after its game."
 				checked={automatic}
 				onChange={(on: boolean) => {
 					autoCopy.set(on);
 					setAutomatic(on);
 				}}
 			/>
+			{automatic && (
+				<ToggleField
+					label="Also keep them in Steam"
+					description="When off, Steam's own file is deleted once the copy in Pictures is checked. Turn on if you share screenshots on Steam."
+					checked={keep}
+					onChange={(on: boolean) => {
+						keepInSteam.set(on);
+						setKeep(on);
+					}}
+				/>
+			)}
 			<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', marginTop: '16px' }}>
 				<div style={{ flex: '1 1 150px', minWidth: 0 }}>
 					<div style={{ color: '#fff', fontSize: '15px' }}>All screenshots</div>

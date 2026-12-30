@@ -348,6 +348,21 @@ class Backup(base.Backend):
         self.assertEqual(self.copy_shots(recent=True), ("ok", 2))
         self.assertEqual(self.snapshot(folder), {"2026-12-21 08-00-00.jpg": "cropped by me", "2026-12-21 08-01-30.jpg": "new", "2026-12-21 08-01-31.jpg": "burst"})
 
+    def test_only_an_identical_copy_counts_as_copied(self):
+        same = lambda file, id="100", user="11", name="Test: Game™": self.lua.globals().screenshot_is_copied(user, id, name, file)
+        one, two = "20261221075547_1.jpg", "20261221080000_2.jpg"
+        self.shoot(one, "first"); self.shoot(two, "other")
+        self.assertIs(same(one), False)
+        self.copy_shots()
+        self.assertEqual((same(one), same(two)), (True, True))
+        folder = self.home / "Pictures/Steam Screenshots/Test Game"
+        self.write(folder / "2026-12-21 07-55-47.jpg", "firsT")
+        (folder / "2026-12-21 08-00-00 (2).jpg").unlink()
+        self.assertEqual((same(one), same(two)), (False, False))
+        self.shoot("20261221090000_1.jpg", ""); self.write(folder / "2026-12-21 09-00-00.jpg", "")
+        for bad in (same("20261221090000_1.jpg"), same(""), same("..\\" + one), same(one, id="..\\x"), same(one, user="x"), same("missing.jpg")):
+            self.assertIs(bad, False)
+
     def test_failed_screenshot_copies_leave_nothing_behind(self):
         self.shoot("20261221075547_1.jpg")
         self.on_copy = lambda a, b: Path(b).write_text("p")

@@ -1,8 +1,8 @@
 import { DialogButton, TextField } from 'millennium';
 import { useEffect, useState, type CSSProperties } from 'react';
-import { matches, maxLevel, view, type Sort, type Surplus, type TypeFilter } from './inventory';
-import { cancel, check, getState, load, subscribe, wantSpares, type Result } from './scan';
-import { imageUrl, openInventory } from './steam';
+import { matches, maxLevel, view, type CardSet, type Sort, type Surplus, type TypeFilter } from './inventory';
+import { cancel, check, getState, load, subscribe, wantSell, wantSpares, type Result } from './scan';
+import { imageUrl, openBadge, openInventory } from './steam';
 
 const AT_ONCE = 50;
 const FILTERS: [TypeFilter, string][] = [
@@ -35,6 +35,31 @@ function badgeNote({ games, unreadGames }: Result): string | undefined {
 	if (!unreadGames) return undefined;
 	if (unreadGames === games) return 'Badge levels could not be read, so only duplicates are listed. Cards for finished badges are not marked.';
 	return `Badge levels could not be read for ${unreadGames} of ${plural(games, 'game')}. For those, only duplicates are listed.`;
+}
+
+function setNote({ sets, unreadSets }: Result): string | undefined {
+	if (!sets) return 'Check again to find card sets you can turn into badges, and to get Sell buttons.';
+	if (unreadSets) return `The card list could not be read for ${plural(unreadSets, 'game')}, so sets for those may be missing here.`;
+	return undefined;
+}
+
+function SetRow({ set }: { set: CardSet }) {
+	return (
+		<div data-set="" style={{ ...row, flexWrap: 'wrap', padding: '10px 0', borderTop: '1px solid #ffffff14' }}>
+			<div style={{ flex: '1 1 160px', minWidth: 0, overflowWrap: 'anywhere' }}>
+				<div style={{ color: '#fff', fontSize: '14px' }}>
+					{set.game}
+					{set.foil && ' (foil)'}
+				</div>
+				<div style={{ ...muted, ...(set.ready ? { color: '#a3cf06' } : {}) }}>
+					{set.ready ? `${plural(set.ready, 'full set')} ready to craft` : `${set.have} of ${set.size} cards. Missing ${set.missing ?? 'one card'}`}
+				</div>
+			</div>
+			<DialogButton style={button} onClick={(event) => openBadge(event.currentTarget.ownerDocument, set.appid, set.foil)}>
+				{set.ready ? 'Craft badge' : 'View badge'}
+			</DialogButton>
+		</div>
+	);
 }
 
 function kind(item: Surplus): string {
@@ -97,6 +122,17 @@ function Row({ item }: { item: Surplus }) {
 				<div style={{ color: '#fff', fontSize: '14px' }}>{item.spare.toLocaleString()} spare</div>
 				<div style={muted}>you have {item.count.toLocaleString()}</div>
 			</div>
+			{!!item.sellable?.length && (
+				<DialogButton
+					style={button}
+					onClick={(event) => {
+						wantSell(item.classid);
+						openInventory(event.currentTarget.ownerDocument);
+					}}
+				>
+					Sell
+				</DialogButton>
+			)}
 			<DialogButton style={button} onClick={(event) => openInventory(event.currentTarget.ownerDocument, item.assetid)}>
 				Show in inventory
 			</DialogButton>
@@ -119,6 +155,7 @@ export function Settings() {
 
 	const { result, progress, problem, note } = state;
 	const items = result?.items ?? [];
+	const sets = result?.sets ?? [];
 	const found = view(items, filter, sort, search);
 	const present = FILTERS.filter(([value]) => value === filter || items.some((item) => matches(item, value)));
 	const pick = <T,>(set: (value: T) => void) => (value: T) => {
@@ -164,9 +201,18 @@ export function Settings() {
 				<div style={{ ...muted, marginTop: '8px' }}>Steam sent no details for {plural(result.unknown, 'item')}, so they are left out.</div>
 			)}
 			<div style={{ ...muted, marginTop: '8px' }}>
-				This plugin only looks. It can't sell, trade, craft or delete anything. For an unfinished badge, one of each item is kept and the rest
-				count as spare, though extra cards can still raise that badge.
+				Sell opens Steam's own sell window and Craft badge opens Steam's badge page. You set the price and confirm there; this plugin never
+				does it for you. One of each item is kept, plus any cards needed for sets you can craft now. The rest count as spare.
 			</div>
+			{result && setNote(result) && <div style={{ ...muted, color: '#e5b143', marginTop: '8px' }}>{setNote(result)}</div>}
+			{sets.length > 0 && (
+				<div style={{ margin: '16px 0 8px' }}>
+					<div style={{ color: '#fff', fontSize: '15px', marginBottom: '8px' }}>Card sets</div>
+					{sets.map((set) => (
+						<SetRow key={`${set.appid}_${set.foil}`} set={set} />
+					))}
+				</div>
+			)}
 			{items.length > 0 && (
 				<>
 					<div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '12px', margin: '16px 0 8px' }}>

@@ -1,7 +1,7 @@
 // Reads the inventory page by page, only when asked, and keeps the last result. It lives outside the settings page,
 // so closing that page does not lose a check that is under way.
-import { ChangedFormat, findSurplus, gamesWithCards, groupItems, type Levels, type Page, type Surplus } from './inventory';
-import { badgeLevels, clientPage, language, publicPage, steamId, SteamProblem, type Problem } from './steam';
+import { ChangedFormat, findSets, findSurplus, gamesNearSet, gamesWithCards, groupItems, type CardSet, type Page, type Surplus } from './inventory';
+import { badgeLevels, cardList, clientPage, language, publicPage, steamId, SteamProblem, type Problem } from './steam';
 
 export interface Result {
 	/** When the check finished, in milliseconds. */
@@ -14,6 +14,10 @@ export interface Result {
 	games: number;
 	unreadGames: number;
 	items: Surplus[];
+	/** Badges that can be made, or are one card short. Left out of results saved by older versions. */
+	sets?: CardSet[];
+	/** Games whose card list could not be read. */
+	unreadSets?: number;
 }
 export interface State {
 	progress?: string;
@@ -76,12 +80,21 @@ let wanted = false;
 /** Makes the inventory page start with the spares when it opens next. */
 export const wantSpares = () => void (wanted = true);
 
+let selling = '';
+/** Makes the inventory page open Steam's sell window for this kind of item when it opens next. */
+export function wantSell(classid: string): void {
+	wanted = true;
+	selling = classid;
+}
+
 /** What the script in Steam's inventory page shows. */
-export function forInventory(): State & { steamId: string; open: boolean } {
+export function forInventory(): State & { steamId: string; open: boolean; sell: string } {
 	if (loadedFor !== steamId()) load();
 	const open = wanted;
+	const sell = selling;
 	wanted = false;
-	return { ...state, steamId: steamId(), open };
+	selling = '';
+	return { ...state, steamId: steamId(), open, sell };
 }
 
 class Cancelled extends Error {}
@@ -154,23 +167,24 @@ async function readInventory(id: string, lang: string, signal: AbortSignal, prog
 	return readAll(publicPage, id, lang, signal, progress);
 }
 
-async function readBadges(games: number[], signal: AbortSignal, progress: (text: string) => void): Promise<Map<number, Levels>> {
-	const levels = new Map<number, Levels>();
+/** Asks something about each game in turn. Games that could not be read are left out. */
+async function eachGame<T>(games: number[], what: string, ask: (appid: number) => Promise<T>, signal: AbortSignal, progress: (text: string) => void): Promise<Map<number, T>> {
+	const found = new Map<number, T>();
 	let failures = 0;
 	for (const [index, appid] of games.entries()) {
-		progress(`Checking badge levels: ${index + 1} of ${games.length} games…`);
+		progress(`Checking ${what}: ${index + 1} of ${games.length} games…`);
 		try {
-			levels.set(appid, await patiently(() => badgeLevels(appid), signal, progress));
+			found.set(appid, await patiently(() => ask(appid), signal, progress));
 			failures = 0;
 		} catch (error) {
 			if (error instanceof Cancelled) throw error;
-			console.warn(`[Surplus Finder] No badge level for ${appid}:`, String(error));
+			console.warn(`[Surplus Finder] No ${what} for ${appid}:`, String(error));
 			// If several fail in a row, the rest will too.
 			if (++failures >= BADGE_FAILURES) break;
 		}
 		await wait(BADGE_PAUSE, signal);
 	}
-	return levels;
+	return found;
 }
 
 export function cancel(): void {
@@ -188,14 +202,19 @@ export async function check(): Promise<void> {
 		const pages = await readInventory(id, await language(), signal, progress);
 		const { items, read, unknown } = groupItems(pages);
 		const games = gamesWithCards(items);
-		const levels = await readBadges(games, signal, progress);
+		const levels = await eachGame(games, 'badge levels', badgeLevels, signal, progress);
+		const near = gamesNearSet(items, levels);
+		const lists = await eachGame(near, 'card sets', cardList, signal, progress);
+		const sets = findSets(items, levels, lists);
 		const result: Result = {
 			date: Date.now(),
 			read,
 			unknown,
 			games: games.length,
 			unreadGames: games.length - levels.size,
-			items: findSurplus(items, levels),
+			items: findSurplus(items, levels, sets),
+			sets,
+			unreadSets: near.length - lists.size,
 		};
 		let note: string | undefined;
 		try {

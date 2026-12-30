@@ -100,4 +100,19 @@ function M.copy(account, id, name, only_recent)
     return copied
 end
 
+-- Whether one screenshot (by its file name in Steam) has a copy that is the same, byte for byte.
+function M.is_copied(account, id, name, file)
+    if type(id) ~= "string" or not id:match("^%d+$") or #id > 20 or type(name) ~= "string" or type(file) ~= "string" then
+        return false
+    end
+    local copy = read_name(file)
+    if not copy then return false end
+    local original = io.open(remote(account) .. "\\" .. id .. "\\screenshots\\" .. file, "rb")
+    local copied = io.open(M.root() .. "\\" .. folder_name(name, id) .. "\\" .. copy, "rb")
+    local a, b = original and original:read("*a"), copied and copied:read("*a")
+    if original then original:close() end
+    if copied then copied:close() end
+    return a ~= nil and #a > 0 and a == b
+end
+
 return M

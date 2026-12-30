@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { ChangedFormat, findSurplus, gamesWithCards, groupItems, readPage, view, type Levels } from '../frontend/inventory';
+import { ChangedFormat, findSets, findSurplus, gamesNearSet, gamesWithCards, groupItems, readPage, view, type Levels } from '../frontend/inventory';
 import { big, replies, type Entry } from './made_up';
 
 const surplus = (entries: Entry[], levels: [number, Levels][] = [], size?: number) =>
@@ -42,6 +42,44 @@ test('5,000 items over pages, with one item repeated on two pages', () => {
 	const started = performance.now();
 	view(list, 'all', 'game', 'item 9');
 	expect(performance.now() - started).toBeLessThan(200);
+});
+const cards = (counts: number[], more: Partial<Entry> = {}): Entry[] => counts.map((copies, i) => ({ classid: `${more.foil ? 9 : 1}${i}`, copies, name: `Card ${i}`, ...more })).filter((x) => x.copies);
+const list = (size: number) => Array.from({ length: size }, (_, i) => ({ title: `Card ${i}`, names: [`Card ${i}`] }));
+const sets = (entries: Entry[], size: number, level?: Levels) => {
+	const { items } = groupItems(replies(entries).map(readPage));
+	const levels = new Map(level ? [[10, level]] : []);
+	const found = findSets(items, levels, new Map([[10, list(size)]]));
+	return { found, spare: findSurplus(items, levels, found).map((x) => x.spare), near: gamesNearSet(items, levels) };
+};
+test('sets: the scarcest card decides, and the cards for them are not spare', () => {
+	const { found, spare } = sets(cards([2, 3, 2, 5, 2]), 5);
+	expect(found.map((x) => [x.ready, x.have, x.size])).toEqual([[2, 5, 5]]);
+	expect(spare).toEqual([1, 3]);
+});
+test('sets: never more than the badge has levels left; none for a finished badge', () => {
+	expect(sets(cards([4, 4, 4, 4, 4]), 5, { normal: 3, foil: 0 }).found[0].ready).toBe(2);
+	const done = sets(cards([4, 4, 4, 4, 4]), 5, { normal: 5, foil: 0 });
+	expect([done.found, done.near, done.spare]).toEqual([[], [], [4, 4, 4, 4, 4]]);
+	expect(sets(cards([3, 3, 3, 3, 3], { foil: true }), 5).found[0]).toMatchObject({ foil: true, ready: 1 });
+});
+test('sets: one short names the missing card; two short, or a list that does not fit, says nothing', () => {
+	expect(sets(cards([1, 1, 0, 1, 1]), 5).found).toEqual([{ appid: 10, game: 'Game 10', foil: false, have: 4, size: 5, ready: 0, missing: 'Card 2' }]);
+	expect(sets(cards([1, 1, 1, 1], { name: 'Other' }), 5).found[0].missing).toBeUndefined();
+	expect(sets(cards([1, 1, 1, 1]), 6).found).toEqual([]);
+	expect(sets(cards([1, 1, 1, 1, 1, 1]), 5).found).toEqual([]);
+	expect(sets(cards([1, 1, 1]), 5).near).toEqual([]);
+});
+test('sets: foil and normal cards do not mix', () => {
+	const { found } = sets([...cards([1, 1, 1, 0, 0]), ...cards([0, 0, 0, 1, 1], { foil: true })], 5);
+	expect(found).toEqual([]);
+});
+test('names with (Trading Card) or (Foil) still match the list', () => {
+	const entries = cards([1, 1, 1, 1], { foil: true }).map((x, i) => ({ ...x, name: `Card ${i} (${i % 2 ? 'Foil' : 'Foil Trading Card'})` }));
+	expect(sets(entries, 5).found[0].missing).toBe('Card 4');
+});
+test('only copies the Market takes can be sold', () => {
+	const [item] = surplus([{ classid: '1', copies: 2 }, { classid: '1', instanceid: '7', copies: 2, tradable: 0, marketable: 0 }]);
+	expect([item.copies, item.sellable]).toEqual([['4', '1', '2'], ['1', '2']]);
 });
 test('filter, sort and search', () => {
 	const list = surplus([

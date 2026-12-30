@@ -43,6 +43,8 @@ export interface Surplus extends Item {
 	spare: number;
 	/** The spare copies themselves, so they can be marked in Steam's inventory. */
 	copies: string[];
+	/** The spare copies that can be sold on the Market. Left out of lists saved by older versions. */
+	sellable?: string[];
 	/** The badge's level now, for cards. Left out if it could not be read. */
 	level?: number;
 }
@@ -50,6 +52,25 @@ export interface Surplus extends Item {
 export interface Levels {
 	normal: number;
 	foil: number;
+}
+
+/** One card of a game's set, with every name it is known by. */
+export interface Card {
+	title: string;
+	names: string[];
+}
+/** A badge that can be made now, or that is one card short. */
+export interface CardSet {
+	appid: number;
+	game: string;
+	foil: boolean;
+	/** Different cards held, and how many make a set. */
+	have: number;
+	size: number;
+	/** How many times the badge can be crafted now. */
+	ready: number;
+	/** The one card that is missing, if it is known. */
+	missing?: string;
 }
 
 export const MAX_NORMAL = 5;
@@ -99,7 +120,7 @@ export function readPage(raw: any): Page {
 }
 
 /** An item with each copy's id, and how freely that copy can be passed on. */
-export type Grouped = Item & { all: [string, number][] };
+export type Grouped = Item & { all: [id: string, freedom: number, marketable: boolean][] };
 
 const key = (item: { classid: string; instanceid: string }) => `${item.classid}_${item.instanceid}`;
 
@@ -148,7 +169,7 @@ export function groupItems(pages: Page[]): { items: Grouped[]; read: number; unk
 				items.set(asset.classid, item);
 			}
 			item.count += asset.amount;
-			item.all.push([asset.assetid, Number(found.tradable) + Number(found.marketable)]);
+			item.all.push([asset.assetid, Number(found.tradable) + Number(found.marketable), found.marketable]);
 			if (found.tradable) item.tradable += asset.amount;
 			if (found.marketable) item.marketable += asset.amount;
 		}
@@ -162,16 +183,77 @@ export const gamesWithCards = (items: Item[]): number[] => [
 	...new Set(items.filter((item) => item.type === 'card' && item.appid).map((item) => item.appid)),
 ];
 
-/** Keeps items with spares: every copy if the badge is finished, otherwise all but one. */
-export function findSurplus(items: Grouped[], levels: Map<number, Levels>): Surplus[] {
+const SHORT_BY = 1;
+const SMALLEST_SET = 5;
+const setKey = (item: { appid: number; foil: boolean }) => `${item.appid}_${item.foil}`;
+const plain = (name: string) =>
+	name
+		.replace(/\s*\((?:foil )?(?:trading card|foil)\)$/i, '')
+		.trim()
+		.toLocaleLowerCase();
+
+function cardsByBadge(items: Item[]): Map<string, Item[]> {
+	const badges = new Map<string, Item[]>();
+	for (const item of items) {
+		if (item.type !== 'card' || !item.appid) continue;
+		badges.set(setKey(item), [...(badges.get(setKey(item)) ?? []), item]);
+	}
+	return badges;
+}
+
+/** How many more times a badge can be crafted. An unknown level counts as none made yet. */
+function levelsLeft(item: Item, levels: Map<number, Levels>): number {
+	const known = levels.get(item.appid);
+	return Math.max(0, maxLevel(item) - (known ? (item.foil ? known.foil : known.normal) : 0));
+}
+
+/** Games worth asking Steam's card list for: enough different cards to be close to a set, and a badge that can still grow. */
+export const gamesNearSet = (items: Item[], levels: Map<number, Levels>): number[] => [
+	...new Set(
+		[...cardsByBadge(items).values()]
+			.filter((cards) => cards.length >= SMALLEST_SET - SHORT_BY && levelsLeft(cards[0], levels) > 0)
+			.map((cards) => cards[0].appid),
+	),
+];
+
+/** Badges that can be made now, then those one card short. */
+export function findSets(items: Item[], levels: Map<number, Levels>, lists: Map<number, Card[]>): CardSet[] {
+	const sets: CardSet[] = [];
+	for (const cards of cardsByBadge(items).values()) {
+		const { appid, game, foil } = cards[0];
+		const list = lists.get(appid);
+		const left = levelsLeft(cards[0], levels);
+		// More different cards than the set has means the list is not the one we think it is.
+		if (!list || !left || cards.length > list.length || list.length - cards.length > SHORT_BY) continue;
+		const set: CardSet = { appid, game, foil, have: cards.length, size: list.length, ready: 0 };
+		if (cards.length === list.length) set.ready = Math.min(left, ...cards.map((card) => card.count));
+		else {
+			const held = new Set(cards.map((card) => plain(card.name)));
+			const absent = list.filter((card) => !card.names.some((name) => held.has(plain(name))));
+			if (absent.length === 1) set.missing = absent[0].title;
+		}
+		sets.push(set);
+	}
+	const order = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }).compare;
+	return sets.sort((a, b) => Number(b.ready > 0) - Number(a.ready > 0) || order(a.game, b.game) || Number(a.foil) - Number(b.foil));
+}
+
+/**
+ * Keeps items with spares. Every copy is spare if the badge is finished. Otherwise one is kept, or for a card as many
+ * as the sets that can be made now need.
+ */
+export function findSurplus(items: Grouped[], levels: Map<number, Levels>, sets: CardSet[] = []): Surplus[] {
+	const ready = new Map(sets.map((set) => [setKey(set), set.ready]));
 	const result: Surplus[] = [];
 	for (const { all, ...item } of items) {
 		const known = item.type === 'card' ? levels.get(item.appid) : undefined;
 		const level = known && (item.foil ? known.foil : known.normal);
-		const spare = level !== undefined && level >= maxLevel(item) ? item.count : item.count - 1;
+		const spare = level !== undefined && level >= maxLevel(item) ? item.count : item.count - Math.max(1, (item.type === 'card' && ready.get(setKey(item))) || 0);
 		// Keep the copy that is hardest to pass on, and call the others spare.
-		const copies = [...all].sort((a, b) => a[1] - b[1]).map(([id]) => id).slice(spare === item.count ? 0 : 1);
-		if (spare > 0) result.push({ ...item, assetid: copies[0] ?? item.assetid, spare, copies, ...(level === undefined ? {} : { level }) });
+		const free = [...all].sort((a, b) => a[1] - b[1]).slice(item.count - spare);
+		const copies = free.map(([id]) => id);
+		const sellable = free.filter(([, , marketable]) => marketable).map(([id]) => id);
+		if (spare > 0) result.push({ ...item, assetid: copies[0] ?? item.assetid, spare, copies, sellable, ...(level === undefined ? {} : { level }) });
 	}
 	return result;
 }

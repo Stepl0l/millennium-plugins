@@ -15,7 +15,7 @@ local function valid_appid(appid)
 end
 
 -- Must match frontend/version.ts and millennium.toml.
-local VERSION = "0.7.0"
+local VERSION = "0.8.0"
 
 ---@ffi
 --- The version of this backend. Steam can load a newer menu while an older backend is still running.
@@ -263,6 +263,18 @@ function copy_screenshots(account, id, name, only_recent)
     if ok then return json.encode({ code = "ok", copied = result }) end
     logger:warn("Screenshot copy failed: " .. tostring(result))
     return json.encode({ code = result == "no-space" and result or "failed", detail = tostring(result), copied = 0 })
+end
+
+---@ffi
+--- Whether a screenshot's copy in Pictures is identical to Steam's file, so that Steam's can go.
+---@param account string
+---@param id string
+---@param name string
+---@param file string
+---@return boolean
+function screenshot_is_copied(account, id, name, file)
+    local ok, same = pcall(screenshots.is_copied, account, id, name, file)
+    return ok and same == true
 end
 
 return {

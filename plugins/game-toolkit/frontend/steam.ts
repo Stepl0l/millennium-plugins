@@ -85,9 +85,9 @@ export async function writeLaunchOptions(appId: number, options: string): Promis
 }
 
 /** Runs when a screenshot has been saved. The id is text: non-Steam games have very large ones. */
-export function onScreenshot(callback: (gameId: string) => void): () => void {
+export function onScreenshot(callback: (gameId: string, handle?: number) => void): () => void {
 	const registration = w.SteamClient.GameSessions.RegisterForScreenshotNotification((event: any) => {
-		if (event.strOperation === 'written') callback(String(event.details?.strGameID || event.unAppID));
+		if (event.strOperation === 'written') callback(String(event.details?.strGameID || event.unAppID), event.details?.hHandle);
 	});
 	return () => registration.unregister();
 }
@@ -96,6 +96,17 @@ export function onScreenshot(callback: (gameId: string) => void): () => void {
 export function nameOfGameId(gameId: string): string {
 	const id = BigInt(gameId);
 	return appName(Number(id >> 32n || id)) || `Game ${gameId}`;
+}
+
+/** Where Steam keeps one of its screenshots. */
+export async function screenshotPath(gameId: string, handle: number): Promise<string> {
+	return String((await w.SteamClient.Screenshots.GetLocalScreenshotPath(gameId, handle)) ?? '');
+}
+
+/** Deletes one screenshot from Steam, the same way as Steam's own Delete button. */
+export async function deleteScreenshot(gameId: string, handle: number): Promise<boolean> {
+	const reply = await w.SteamClient.Screenshots.DeleteLocalScreenshots([{ gameID: gameId, rgHandles: [handle] }]);
+	return !!reply?.bSuccess;
 }
 
 export function openScreenshots(appId: number): void {
