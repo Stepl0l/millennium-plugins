@@ -14,6 +14,15 @@ export function appName(appId: number): string {
 	return w.appStore?.GetAppOverviewByAppID?.(appId)?.display_name ?? '';
 }
 
+/** The space an installed game takes, such as "45 GB". Empty if it isn't installed or Steam doesn't say. */
+export function diskSpace(appId: number): string {
+	const app = w.appStore?.GetAppOverviewByAppID?.(appId);
+	const bytes = app?.local_per_client_data?.installed ? Number(app.size_on_disk) || 0 : 0;
+	if (bytes <= 0) return '';
+	const gb = bytes / 1024 ** 3;
+	return gb >= 1 ? `${gb.toFixed(gb < 10 ? 1 : 0)} GB` : `${Math.max(1, Math.round(bytes / 1024 ** 2))} MB`;
+}
+
 /** The signed-in account's userdata folder name, or '' if unknown. */
 export function accountId(): string {
 	const steamId = w.App?.m_CurrentUser?.strSteamID;

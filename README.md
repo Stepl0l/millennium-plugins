@@ -1,12 +1,11 @@
 # Millennium plugins for Steam
 
-Nine plugins for [Millennium](https://steambrew.app), the Steam client mod framework. Windows only, built for Millennium 3.10.0.
+Eight plugins for [Millennium](https://steambrew.app), the Steam client mod framework. Windows only, built for Millennium 3.10.0.
 
 | Plugin | What it does |
 | --- | --- |
-| Game Toolkit | Folder shortcuts, save backups, launch option profiles and screenshot copies on each game's page |
+| Game Toolkit | Folder shortcuts, disk space, save backups, launch option profiles and screenshot copies on each game's page |
 | Leftover Cleaner | Finds folders left by uninstalled games, and shader caches, and moves them to the Recycle Bin |
-| Bookshelf | Shows your games as boxes on a shelf |
 | What Changed | Lists a game's updates since you last played it |
 | Playtime History | Charts your play time by day, week or month, from the day you turn it on |
 | Surplus Finder | Lists duplicate cards, backgrounds and emoticons. It cannot sell or trade |
