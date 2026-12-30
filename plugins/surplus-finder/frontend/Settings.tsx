@@ -1,8 +1,8 @@
 import { DialogButton, TextField } from 'millennium';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { matches, maxLevel, view, type Sort, type Surplus, type TypeFilter } from './inventory';
-import { cancel, check, getState, load, subscribe, type Result } from './scan';
-import { imageUrl, openInInventory } from './steam';
+import { cancel, check, getState, load, subscribe, wantSpares, type Result } from './scan';
+import { imageUrl, openInventory } from './steam';
 
 const AT_ONCE = 50;
 const FILTERS: [TypeFilter, string][] = [
@@ -74,7 +74,7 @@ function Choices<T extends string>(props: { options: [T, string][]; value: T; on
 function Row({ item }: { item: Surplus }) {
 	const marks = limits(item);
 	return (
-		<div data-row="" style={{ ...row, padding: '8px 0', borderTop: '1px solid #ffffff14' }}>
+		<div data-row="" style={{ ...row, flexWrap: 'wrap', padding: '10px 0', borderTop: '1px solid #ffffff14' }}>
 			<div style={{ width: '48px', height: '48px', flex: 'none' }}>
 				{item.icon && (
 					<img
@@ -86,19 +86,19 @@ function Row({ item }: { item: Surplus }) {
 					/>
 				)}
 			</div>
-			<div style={{ flex: '1 1 0', minWidth: 0 }}>
+			<div style={{ flex: '1 1 120px', minWidth: 0, overflowWrap: 'anywhere' }}>
 				<div style={{ color: '#fff', fontSize: '14px' }}>{item.name}</div>
 				<div style={muted}>
 					{item.game} · {kind(item)}
 				</div>
 				{marks.length > 0 && <div style={{ ...muted, color: '#e5b143' }}>{marks.join(' · ')}</div>}
 			</div>
-			<div style={{ flex: 'none', textAlign: 'right' }}>
+			<div style={{ flex: '1 0 70px', maxWidth: '110px', whiteSpace: 'nowrap' }}>
 				<div style={{ color: '#fff', fontSize: '14px' }}>{item.spare.toLocaleString()} spare</div>
 				<div style={muted}>you have {item.count.toLocaleString()}</div>
 			</div>
-			<DialogButton style={button} onClick={() => openInInventory(item.assetid)}>
-				Open in inventory
+			<DialogButton style={button} onClick={(event) => openInventory(event.currentTarget.ownerDocument, item.assetid)}>
+				Show in inventory
 			</DialogButton>
 		</div>
 	);
@@ -128,8 +128,8 @@ export function Settings() {
 
 	return (
 		<div style={{ padding: '4px 0 24px' }}>
-			<div style={row}>
-				<div style={{ flex: '1 1 0', minWidth: 0 }}>
+			<div style={{ ...row, flexWrap: 'wrap' }}>
+				<div style={{ flex: '1 1 200px', minWidth: 0 }}>
 					<div style={{ color: '#fff', fontSize: '15px' }}>{result ? summary(result) : 'Find duplicate cards, backgrounds and emoticons'}</div>
 					<div style={muted} role="status">
 						{progress ?? (result ? `Checked ${new Date(result.date).toLocaleString()}` : 'Nothing is read until you press the button.')}
@@ -142,6 +142,17 @@ export function Settings() {
 				) : (
 					<DialogButton style={button} onClick={() => void check()}>
 						Check my inventory
+					</DialogButton>
+				)}
+				{items.length > 0 && (
+					<DialogButton
+						style={button}
+						onClick={(event) => {
+							wantSpares();
+							openInventory(event.currentTarget.ownerDocument);
+						}}
+					>
+						Show spares in my inventory
 					</DialogButton>
 				)}
 			</div>

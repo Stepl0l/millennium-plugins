@@ -44,7 +44,7 @@ export function Chart({ buckets, series, unit }: { buckets: Bucket[]; series: Se
 		const el = frame.current;
 		const view = el?.ownerDocument.defaultView as (Window & typeof globalThis) | null | undefined;
 		if (!el || !view) return;
-		const measure = () => el.clientWidth && setWidth(Math.max(280, el.clientWidth));
+		const measure = () => el.clientWidth && setWidth(Math.max(180, el.clientWidth));
 		measure();
 		const observer = new view.ResizeObserver(measure);
 		observer.observe(el);

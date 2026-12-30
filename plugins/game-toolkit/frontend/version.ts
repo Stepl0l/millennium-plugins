@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 /** Must match backend/main.lua and millennium.toml. */
-export const VERSION = '0.5.0';
+export const VERSION = '0.5.1';
 
 export const RESTART_TEXT = 'Toolkit needs a full restart: choose Steam > Exit, then open Steam again';
 

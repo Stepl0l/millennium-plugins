@@ -41,6 +41,8 @@ export interface Item {
 }
 export interface Surplus extends Item {
 	spare: number;
+	/** The spare copies themselves, so they can be marked in Steam's inventory. */
+	copies: string[];
 	/** The badge's level now, for cards. Left out if it could not be read. */
 	level?: number;
 }
@@ -96,17 +98,20 @@ export function readPage(raw: any): Page {
 	return { assets, descriptions, more: Boolean(Number(raw.more_items ?? 0)), last: text(raw.last_assetid), total: total || 0 };
 }
 
+/** An item with each copy's id, and how freely that copy can be passed on. */
+export type Grouped = Item & { all: [string, number][] };
+
 const key = (item: { classid: string; instanceid: string }) => `${item.classid}_${item.instanceid}`;
 
 /**
  * Groups cards, backgrounds and emoticons by class. Foil cards have their own class, so they never mix with normal ones.
  * `unknown` counts items Steam sent no usable description for.
  */
-export function groupItems(pages: Page[]): { items: Item[]; read: number; unknown: number } {
+export function groupItems(pages: Page[]): { items: Grouped[]; read: number; unknown: number } {
 	const descriptions = new Map<string, Description>();
 	for (const page of pages) for (const item of page.descriptions) descriptions.set(key(item), item);
 
-	const items = new Map<string, Item>();
+	const items = new Map<string, Grouped>();
 	const seen = new Set<string>();
 	let unknown = 0;
 	for (const page of pages) {
@@ -138,10 +143,12 @@ export function groupItems(pages: Page[]): { items: Item[]; read: number; unknow
 					count: 0,
 					tradable: 0,
 					marketable: 0,
+					all: [],
 				};
 				items.set(asset.classid, item);
 			}
 			item.count += asset.amount;
+			item.all.push([asset.assetid, Number(found.tradable) + Number(found.marketable)]);
 			if (found.tradable) item.tradable += asset.amount;
 			if (found.marketable) item.marketable += asset.amount;
 		}
@@ -156,13 +163,15 @@ export const gamesWithCards = (items: Item[]): number[] => [
 ];
 
 /** Keeps items with spares: every copy if the badge is finished, otherwise all but one. */
-export function findSurplus(items: Item[], levels: Map<number, Levels>): Surplus[] {
+export function findSurplus(items: Grouped[], levels: Map<number, Levels>): Surplus[] {
 	const result: Surplus[] = [];
-	for (const item of items) {
+	for (const { all, ...item } of items) {
 		const known = item.type === 'card' ? levels.get(item.appid) : undefined;
 		const level = known && (item.foil ? known.foil : known.normal);
 		const spare = level !== undefined && level >= maxLevel(item) ? item.count : item.count - 1;
-		if (spare > 0) result.push({ ...item, spare, ...(level === undefined ? {} : { level }) });
+		// Keep the copy that is hardest to pass on, and call the others spare.
+		const copies = [...all].sort((a, b) => a[1] - b[1]).map(([id]) => id).slice(spare === item.count ? 0 : 1);
+		if (spare > 0) result.push({ ...item, assetid: copies[0] ?? item.assetid, spare, copies, ...(level === undefined ? {} : { level }) });
 	}
 	return result;
 }

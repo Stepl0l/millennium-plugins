@@ -3,7 +3,7 @@ local logger = require("logger")
 local millennium = require("millennium")
 
 -- Must match frontend/steam.ts and millennium.toml.
-local VERSION = "0.1.0"
+local VERSION = "0.2.0"
 
 -- Steam's public inventory address: Steam community items (app 753, context 6). Read only, and sent
 -- without any sign-in, so it answers only if the inventory is public.

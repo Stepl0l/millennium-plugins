@@ -14,7 +14,7 @@ local function valid_appid(appid)
 end
 
 -- Must match frontend/version.ts and millennium.toml.
-local VERSION = "0.5.0"
+local VERSION = "0.5.1"
 
 ---@ffi
 --- The version of this backend. Steam can load a newer menu while an older backend is still running.

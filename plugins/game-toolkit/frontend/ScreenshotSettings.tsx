@@ -56,8 +56,8 @@ export function ScreenshotSettings() {
 					setAutomatic(on);
 				}}
 			/>
-			<div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '16px' }}>
-				<div style={{ flex: '1 1 0', minWidth: 0 }}>
+			<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', marginTop: '16px' }}>
+				<div style={{ flex: '1 1 150px', minWidth: 0 }}>
 					<div style={{ color: '#fff', fontSize: '15px' }}>All screenshots</div>
 					<div style={{ color: '#8f98a0', fontSize: '12px', lineHeight: '17px' }}>{status}</div>
 				</div>

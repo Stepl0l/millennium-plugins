@@ -21,6 +21,7 @@
   },
   "include": [
     "frontend/**/*",
+    "webview/**/*",
     ".millennium/**/*.d.ts"
   ]
 }

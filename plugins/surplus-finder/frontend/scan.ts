@@ -29,6 +29,7 @@ const BUSY_WAITS = [3_000, 10_000];
 const MAX_PAGES = 500;
 const BADGE_FAILURES = 3;
 const STORE = 'surplus-finder.result.';
+let loadedFor: string | undefined;
 
 const CHANGED = "Steam's reply was not in the form this plugin knows, so it was not used. Steam may have changed something; the plugin needs an update.";
 const TEXT: Record<Problem, string> = {
@@ -60,14 +61,27 @@ function show(change: State): void {
 /** Loads the saved result for the user who is signed in. */
 export function load(): void {
 	if (running) return;
+	loadedFor = steamId();
 	let result: Result | undefined;
 	try {
 		const saved = JSON.parse(localStorage.getItem(STORE + steamId()) ?? 'null');
-		if (steamId() && Array.isArray(saved?.items) && saved.date > 0) result = saved;
+		if (steamId() && Array.isArray(saved?.items) && saved.date > 0 && saved.items.every((item: Surplus) => Array.isArray(item.copies))) result = saved;
 	} catch {
 		// A damaged copy is ignored; the next check replaces it.
 	}
 	show({ result });
+}
+
+let wanted = false;
+/** Makes the inventory page start with the spares when it opens next. */
+export const wantSpares = () => void (wanted = true);
+
+/** What the script in Steam's inventory page shows. */
+export function forInventory(): State & { steamId: string; open: boolean } {
+	if (loadedFor !== steamId()) load();
+	const open = wanted;
+	wanted = false;
+	return { ...state, steamId: steamId(), open };
 }
 
 class Cancelled extends Error {}

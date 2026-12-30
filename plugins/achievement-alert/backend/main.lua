@@ -4,7 +4,7 @@ local millennium = require("millennium")
 local storage = require("storage")
 
 -- Must match frontend/version.ts and millennium.toml.
-local VERSION = "0.1.0"
+local VERSION = "0.1.1"
 
 ---@ffi
 --- The version of this backend, so the page can notice an unfinished update.

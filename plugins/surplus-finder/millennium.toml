@@ -1,9 +1,9 @@
 [plugin]
 id = "local.surplus-finder"
 name = "Surplus Finder"
-version = "0.1.0"
+version = "0.2.0"
 author = "Local"
-description = "Lists duplicate items and cards you no longer need."
+description = "Marks duplicate items and cards you no longer need in your inventory."
 
 [backend]
 entry = "backend/main.lua"
@@ -12,6 +12,9 @@ sources = ["backend/**/*.lua"]
 [frontend]
 entry = "frontend/index.tsx"
 
+[webkit]
+entry = "webview/inventory.ts"
+
 [compiler]
-# "auto" would install straight into Steam; "dist" only builds here.
+# "auto" installs into Millennium; "dist" builds here only.
 output_path = "dist"

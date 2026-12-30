@@ -1,5 +1,5 @@
 /** Must match backend/main.lua and millennium.toml. */
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 export const RESTART_TEXT = 'Achievement Alert needs a full restart: choose Steam > Exit, then open Steam again.';
 

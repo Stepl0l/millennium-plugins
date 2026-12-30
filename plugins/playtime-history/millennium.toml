@@ -1,7 +1,7 @@
 [plugin]
 id = "local.playtime-history"
 name = "Playtime History"
-version = "0.1.0"
+version = "0.1.1"
 author = "Local"
 description = "Charts how much you play over time."
 
@@ -13,5 +13,5 @@ sources = ["backend/**/*.lua"]
 entry = "frontend/index.tsx"
 
 [compiler]
-# "auto" would install straight into Steam; "dist" only builds here.
+# "auto" installs into Millennium; "dist" builds here only.
 output_path = "dist"

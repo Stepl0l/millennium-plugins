@@ -19,8 +19,8 @@ function details(item: ShaderCache): string {
 
 function Confirm({ text, onCancel, onClear }: { text: string; onCancel: () => void; onClear: () => void }) {
 	return (
-		<div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '8px 0', padding: '10px 12px', background: '#00000040' }}>
-			<div style={{ flex: '1 1 0', minWidth: 0, color: '#dcdedf', fontSize: '13px', lineHeight: '18px' }}>
+		<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', margin: '8px 0', padding: '10px 12px', background: '#00000040' }}>
+			<div style={{ flex: '1 1 150px', minWidth: 0, color: '#dcdedf', fontSize: '13px', lineHeight: '18px' }}>
 				{text} {WARNING}
 			</div>
 			<DialogButton style={button} onClick={onCancel}>
@@ -122,8 +122,8 @@ export function ShaderCaches({ disabled }: { disabled: boolean }) {
 
 	return (
 		<div style={{ marginTop: '36px', paddingTop: '20px', borderTop: '1px solid #ffffff29' }}>
-			<div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-				<div style={{ flex: '1 1 0', minWidth: 0 }}>
+			<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 16px' }}>
+				<div style={{ flex: '1 1 150px', minWidth: 0 }}>
 					<div style={{ color: '#fff', fontSize: '16px' }}>{summary}</div>
 					<div style={muted}>
 						{cleared ? `Moved ${formatBytes(cleared)} to the Recycle Bin. Empty it to free the space.` : 'Games prepare graphics ahead of time and keep the result here, so they run smoothly.'}
@@ -162,8 +162,8 @@ export function ShaderCaches({ disabled }: { disabled: boolean }) {
 						<div style={{ ...muted, margin: '2px 0 8px' }}>{note}</div>
 						{list.map((item) => (
 							<div key={item.id} style={{ padding: '8px 0', borderTop: '1px solid #ffffff14' }}>
-								<div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-									<div style={{ flex: '1 1 0', minWidth: 0 }}>
+								<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px' }}>
+									<div style={{ flex: '1 1 150px', minWidth: 0 }}>
 										<div title={item.folder} style={{ color: '#dcdedf', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
 											{displayName(item)}
 										</div>

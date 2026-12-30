@@ -4,7 +4,7 @@ local logger = require("logger")
 local millennium = require("millennium")
 
 -- Must match frontend/version.ts and millennium.toml.
-local VERSION = "0.1.0"
+local VERSION = "0.1.1"
 
 local CODES = { invalid = true, unreadable = true }
 

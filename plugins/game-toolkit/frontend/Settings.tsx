@@ -81,8 +81,8 @@ export function Settings() {
 					setAutomatic(on);
 				}}
 			/>
-			<div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '16px' }}>
-				<div style={{ flex: '1 1 0', minWidth: 0 }}>
+			<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', marginTop: '16px' }}>
+				<div style={{ flex: '1 1 150px', minWidth: 0 }}>
 					<div style={{ color: '#fff', fontSize: '15px' }}>All saves and settings</div>
 					<div style={muted}>{progress ?? (finished ? summary : 'Saved in Documents, in Game Toolkit Backups')}</div>
 				</div>
@@ -100,9 +100,9 @@ export function Settings() {
 				.map((result) => (
 					<div
 						key={result.appid}
-						style={{ display: 'flex', gap: '12px', padding: '7px 0', marginTop: '6px', borderTop: '1px solid #ffffff14', fontSize: '13px' }}
+						style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 12px', padding: '7px 0', marginTop: '6px', borderTop: '1px solid #ffffff14', fontSize: '13px' }}
 					>
-						<span style={{ flex: '1 1 0', minWidth: 0, color: '#dcdedf' }}>{result.name}</span>
+						<span style={{ flex: '1 1 150px', minWidth: 0, color: '#dcdedf' }}>{result.name}</span>
 						<span style={{ color: color(result.code) }}>{resultText(result.code)}</span>
 					</div>
 				))}

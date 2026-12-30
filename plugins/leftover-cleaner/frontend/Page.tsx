@@ -38,8 +38,8 @@ function Row({ item, locked, onRemove }: { item: Item; locked: boolean; onRemove
 
 	return (
 		<div style={{ padding: '8px 0', borderTop: '1px solid #ffffff14' }}>
-			<div style={{ display: 'flex', alignItems: 'center', gap: '12px', opacity: item.removed ? 0.5 : 1 }}>
-				<div style={{ flex: '1 1 0', minWidth: 0 }}>
+			<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', opacity: item.removed ? 0.5 : 1 }}>
+				<div style={{ flex: '1 1 150px', minWidth: 0 }}>
 					<div title={item.folder} style={{ color: '#dcdedf', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
 						{displayName(item)}
 					</div>
@@ -58,8 +58,8 @@ function Row({ item, locked, onRemove }: { item: Item; locked: boolean; onRemove
 				)}
 			</div>
 			{step !== 'idle' && (
-				<div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '8px', padding: '10px 12px', background: '#00000040' }}>
-					<div style={{ flex: '1 1 0', minWidth: 0, color: '#dcdedf', fontSize: '13px' }}>
+				<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px', marginTop: '8px', padding: '10px 12px', background: '#00000040' }}>
+					<div style={{ flex: '1 1 150px', minWidth: 0, color: '#dcdedf', fontSize: '13px' }}>
 						{step === 'moving' ? 'Moving to the Recycle Bin…' : `Move ${size} to the Recycle Bin?`}
 					</div>
 					<DialogButton style={button} disabled={step === 'moving'} onClick={() => setStep('idle')}>
@@ -152,8 +152,8 @@ export function Page() {
 
 	return (
 		<div style={{ padding: '4px 0 24px' }}>
-			<div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-				<div style={{ flex: '1 1 0', minWidth: 0 }}>
+			<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 16px' }}>
+				<div style={{ flex: '1 1 150px', minWidth: 0 }}>
 					<div style={{ color: '#fff', fontSize: '16px' }}>{summary}</div>
 					<div style={muted}>
 						{anyRemoved

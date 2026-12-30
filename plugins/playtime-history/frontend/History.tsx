@@ -36,7 +36,7 @@ const STYLE = `
 .pth button.pth-pick:disabled { opacity: .35; cursor: default; background: transparent; }
 .pth button.pth-pick:focus-visible, .pth .pth-bar:focus-visible, .pth .pth-scroll:focus-visible { outline: 2px solid var(--gd-accent, var(--gr-accent-text, #66c0f4)); outline-offset: -1px; }
 .pth .pth-bar { outline: none; }
-.pth .pth-group { display: flex; background: #1b2028; border-radius: 4px; padding: 2px; }
+.pth .pth-group { display: flex; flex-wrap: wrap; background: #1b2028; border-radius: 4px; padding: 2px; }
 .pth .pth-card { background: #1b2028; border-radius: 6px; padding: 14px 16px; margin-top: 12px; }
 .pth .pth-muted { color: #9aa3ad; font-size: 12px; line-height: 17px; }
 .pth .pth-cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -126,11 +126,11 @@ function GameRows({ rows, total }: { rows: { key: number; name: string; seconds:
 			<tbody>
 				{rows.map((row) => (
 					<tr key={row.key}>
-						<th scope="row" style={{ whiteSpace: 'normal' }}>
+						<th scope="row" style={{ whiteSpace: 'normal', overflowWrap: 'anywhere', paddingLeft: 0 }}>
 							{row.name}
 						</th>
 						<td>{duration(row.seconds)}</td>
-						<td style={{ color: '#9aa3ad', width: '48px' }}>{total ? `${Math.round((row.seconds / total) * 100)}%` : ''}</td>
+						<td style={{ color: '#9aa3ad', width: '36px', paddingRight: 0 }}>{total ? `${Math.round((row.seconds / total) * 100)}%` : ''}</td>
 					</tr>
 				))}
 			</tbody>
@@ -316,8 +316,8 @@ export function History({ watcher }: { watcher: Watcher }) {
 						<Tile label="Most played" value={games[0]?.game ?? 'Nothing'} note={games[0] && duration(games[0].seconds)} />
 					</div>
 					<div className="pth-card">
-						<div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-							<div style={{ flex: '1 1 0', minWidth: 0, color: '#fff' }}>
+						<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 8px', marginBottom: '8px' }}>
+							<div style={{ flex: '1 1 150px', minWidth: 0, color: '#fff' }}>
 								Hours played per {unit}, {fullDate(from)} to {newest}
 							</div>
 							{range !== 'all' && (

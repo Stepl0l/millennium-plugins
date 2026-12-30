@@ -6,7 +6,7 @@ local scanner = require("scanner")
 local shaders = require("shaders")
 
 -- Must match frontend/version.ts and millennium.toml.
-local VERSION = "0.3.0"
+local VERSION = "0.3.1"
 
 -- How long one measuring call may run before handing control back to Millennium.
 local STEP_MS = 120

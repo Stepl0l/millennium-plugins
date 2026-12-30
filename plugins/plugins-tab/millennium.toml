@@ -1,0 +1,17 @@
+[plugin]
+id = "local.plugins-tab"
+name = "Plugins Tab"
+version = "0.1.0"
+author = "Local"
+description = "Adds a Plugins tab at the top of Steam that opens every plugin's page at full width."
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[frontend]
+entry = "frontend/index.tsx"
+
+[compiler]
+# "auto" installs into Millennium; "dist" builds here only.
+output_path = "dist"

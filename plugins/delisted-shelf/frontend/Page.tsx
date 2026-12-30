@@ -137,8 +137,8 @@ export function Page() {
 
 	return (
 		<div style={{ padding: '4px 0 24px' }}>
-			<div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-				<div style={{ flex: '1 1 0', minWidth: 0 }}>
+			<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px' }}>
+				<div style={{ flex: '1 1 150px', minWidth: 0 }}>
 					<div style={{ color: '#fff', fontSize: '15px' }}>{shared ? 'Games you own or borrow that left the store' : 'Games you own that left the store'}</div>
 					<div role="status" style={muted}>
 						{summary}
@@ -223,7 +223,7 @@ export function Page() {
 			</div>
 
 			{matches.length ? (
-				<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '18px 14px', alignItems: 'start' }}>
+				<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(130px, 45%), 1fr))', gap: '18px 14px', alignItems: 'start' }}>
 					{matches.slice(0, shown).map((game) => (
 						<Card key={game.id} game={game} entry={results[game.id]} />
 					))}

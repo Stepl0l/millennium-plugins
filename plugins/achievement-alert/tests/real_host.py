@@ -101,7 +101,7 @@ if __name__ == "__main__":
         record = lambda n: json.dumps({"version": 1, "games": {"7": {"name": "Tést \u2122 \"q\"", "n": n}}, "alerts": []}, ensure_ascii=False)
         load = lambda: h.call("load_record", "42")
         try:
-            ok("version", h.call("get_version") == "0.1.0")
+            ok("version", h.call("get_version") == "0.1.1")
             ok("no record yet, no folder made", load()["code"] == "none" and not folder.exists())
             ok("save", h.call("save_record", "42", record(1)) == {"code": "ok"} and load()["record"] == json.loads(record(1)))
             ok("save again keeps the older copy", h.call("save_record", "42", record(2)) == {"code": "ok"} and json.loads((folder / "42.json.bak").read_text("utf-8")) == json.loads(record(1)))

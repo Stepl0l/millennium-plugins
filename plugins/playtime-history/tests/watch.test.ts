@@ -20,7 +20,7 @@ async function pass(ms: number) {
 	}
 	wall += end - steady; steady = end;
 }
-let session: any, disk: Record<string, any>, fail = false, version = '0.1.0';
+let session: any, disk: Record<string, any>, fail = false, version = '0.1.1';
 const app = (appid: number, name: string, minutes = 0) => ({ appid, display_name: name, minutes_playtime_forever: minutes, minutes_playtime_last_two_weeks: 0, rt_last_time_played: 0 });
 let apps = [app(100, 'Alpha', 500), app(200, 'Beta', 10), app(3e9, 'Emulator')];
 Object.assign(g.window, {
@@ -51,7 +51,7 @@ test('from sign-in to history on disk', async () => {
 	expect(w.status).toBe('signed-out');
 	signIn(5); version = '0.0.9'; await pass(5000);
 	expect(w.status).toBe('restart');
-	version = '0.1.0'; await event(100, 1, true); await pass(5000);
+	version = '0.1.1'; await event(100, 1, true); await pass(5000);
 	expect(w.status).toBe('ready'); // the game that started meanwhile is picked up
 	await pass(10 * M); expect(w.records()[0].seconds).toBeGreaterThan(590);
 	await event(100, 1, false);

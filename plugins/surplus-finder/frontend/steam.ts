@@ -7,7 +7,7 @@ import { RequestMessage, ResponseMessage } from './wire';
 const w = window as any;
 
 /** Must match backend/main.lua and millennium.toml. */
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 const APP = 753; // Steam's own items…
 const CONTEXT = 6; // …of the community kind: cards, backgrounds, emoticons.
@@ -152,9 +152,16 @@ export async function badgeLevels(appid: number): Promise<Levels> {
 
 export const imageUrl = (icon: string) => `https://steamcommunity.com/economy/image/${icon}/96fx96f`;
 
-/** Shows an item in Steam's own inventory page. */
-export function openInInventory(assetid: string): void {
-	w.SteamClient.URL.ExecuteSteamURL(
-		`steam://openurl/https://steamcommunity.com/profiles/${steamId()}/inventory/#${APP}_${CONTEXT}_${assetid}`,
-	);
+/** Opens Steam's own inventory page, at one item if given, and closes the side panel that would cover it. */
+export function openInventory(from: Document, assetid = ''): void {
+	const url = `https://steamcommunity.com/profiles/${steamId()}/inventory/#${APP}_${CONTEXT}${assetid && `_${assetid}`}`;
+	const open = () => {
+		if (typeof w.MainWindowBrowserManager?.ShowURL === 'function') w.MainWindowBrowserManager.ShowURL(url);
+		else w.SteamClient.URL.ExecuteSteamURL(`steam://openurl/${url}`);
+	};
+	const panel = from.querySelector<HTMLElement>('.MillenniumDesktopSidebar_Overlay');
+	if (!panel) return open();
+	// Millennium keeps web pages hidden until its panel has finished closing.
+	panel.click();
+	setTimeout(open, 350);
 }

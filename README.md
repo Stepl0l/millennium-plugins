@@ -1,14 +1,15 @@
 # Millennium plugins for Steam
 
-Eight plugins for [Millennium](https://steambrew.app), the Steam client mod framework. Windows only, built for Millennium 3.10.0.
+Nine plugins for [Millennium](https://steambrew.app), the Steam client mod framework. Windows only, built for Millennium 3.10.0.
 
 | Plugin | What it does |
 | --- | --- |
 | Game Toolkit | Folder shortcuts, disk space, save backups, launch option profiles and screenshot copies on each game's page |
+| Plugins Tab | Adds a Plugins tab at the top of Steam that opens every plugin's page at full width |
 | Leftover Cleaner | Finds folders left by uninstalled games, and shader caches, and moves them to the Recycle Bin |
 | What Changed | Lists a game's updates since you last played it |
 | Playtime History | Charts your play time by day, week or month, from the day you turn it on |
-| Surplus Finder | Lists duplicate cards, backgrounds and emoticons. It cannot sell or trade |
+| Surplus Finder | Marks spare cards, backgrounds and emoticons in your Steam inventory, and can show only those. It cannot sell or trade |
 | Delisted Shelf | Collects your games that are no longer sold on Steam, with a switch to include family shared games |
 | Achievement Alert | Tells you when a game you finished gets new achievements |
 | Moonlight Launcher | Streams a game from another PC with Moonlight. See [its setup guide](plugins/moonlight-launcher/SETUP.md) |
@@ -40,7 +41,7 @@ After reinstalling, put them back in Documents before you turn the plugins on. I
 
 ## Status
 
-These are early versions. They pass their own tests, but most have had little or no use in a real Steam client yet. Surplus Finder is the least proven.
+These are early versions. They pass their own tests, but most have had little or no use in a real Steam client yet. Surplus Finder's inventory view and Plugins Tab are the newest and least proven.
 
 ## Build
 

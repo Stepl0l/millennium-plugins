@@ -68,3 +68,10 @@ test('a few items without details are counted', () => {
 	page.descriptions.pop();
 	expect(groupItems([readPage(page)]).unknown).toBe(1);
 });
+test('the copy that is hardest to pass on is kept; a finished badge keeps none', () => {
+	const asset = (assetid: string, instanceid: string) => ({ assetid, classid: '1', instanceid, amount: 1 });
+	const about = (instanceid: string, free: boolean) => ({ classid: '1', instanceid, name: 'A', icon: '', tradable: free, marketable: free, appid: 5, tags: [{ category: 'item_class', internal: 'item_class_2', name: '' }] });
+	const { items } = groupItems([{ assets: [asset('11', '0'), asset('12', '7'), asset('13', '0')], descriptions: [about('0', true), about('7', false)], more: false, last: '', total: 3 }]);
+	expect(findSurplus(items, new Map())[0].copies).toEqual(['11', '13']);
+	expect(findSurplus(items, new Map([[5, { normal: 5, foil: 0 }]]))[0].copies).toEqual(['12', '11', '13']);
+});

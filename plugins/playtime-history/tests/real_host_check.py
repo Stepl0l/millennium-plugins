@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     try:
         root = home / "Documents/Steam Playtime History"; folder = root / "Account 5"
         line = json.dumps({"id": "a", "app": 1, "game": "Ünï 🎮", "kind": "played", "seconds": 5}, ensure_ascii=False)
-        check("version", h.call("get_version") in ("0.1.0", 0.1), str(h.call("get_version")))
+        check("version", h.call("get_version") in ("0.1.1", 0.1), str(h.call("get_version")))
         check("empty", h.call("load_history", "5")["code"] == "ok")
         check("append", [h.call("append_history", "5", 2026, line)["code"] for _ in range(2)] == ["ok", "ok"])
         check("state replaced", [h.call("save_state", "5", '{"n":%d}' % n)["code"] for n in (1, 2)] == ["ok", "ok"] and h.call("load_history", "5")["state"] == '{"n":2}')

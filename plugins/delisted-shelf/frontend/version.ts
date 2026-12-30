@@ -1,5 +1,5 @@
 /** Must match backend/main.lua and millennium.toml. */
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 
 /** True when the backend does not answer, or is a different version from this page. */
 export async function needsRestart(): Promise<boolean> {

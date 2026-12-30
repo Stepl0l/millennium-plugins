@@ -8,7 +8,7 @@ const PAGE_SIZE = 50;
 const accent = 'var(--gd-accent, var(--gr-accent-text, #66c0f4))';
 const muted: CSSProperties = { color: '#8f98a0', fontSize: '12px', lineHeight: '17px' };
 const button: CSSProperties = { width: 'auto', minWidth: 0, flex: 'none', padding: '0 16px' };
-const row: CSSProperties = { display: 'flex', alignItems: 'center', gap: '12px' };
+const row: CSSProperties = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px' };
 const line: CSSProperties = { borderTop: '1px solid #ffffff14', padding: '10px 0' };
 const link: CSSProperties = { background: 'none', border: 0, padding: 0, font: 'inherit', color: '#fff', cursor: 'pointer', textAlign: 'left' };
 
@@ -18,7 +18,7 @@ function Section({ title, action, children }: { title: string; action?: ReactNod
 	return (
 		<div style={{ marginTop: '24px' }}>
 			<div style={{ ...row, minHeight: '32px', marginBottom: '6px' }}>
-				<div style={{ flex: '1 1 0', color: '#fff', fontSize: '15px' }}>{title}</div>
+				<div style={{ flex: '1 1 150px', color: '#fff', fontSize: '15px' }}>{title}</div>
 				{action}
 			</div>
 			{children}
@@ -31,7 +31,7 @@ function AlertRow({ alert }: { alert: Alert }) {
 	return (
 		<div style={{ ...line, opacity: alert.seen ? 0.7 : 1 }}>
 			<div style={row}>
-				<div style={{ flex: '1 1 0', minWidth: 0 }}>
+				<div style={{ flex: '1 1 150px', minWidth: 0 }}>
 					<button style={{ ...link, fontSize: '14px' }} title="Open the game's page" onClick={() => openGame(alert.appid)}>
 						{alert.name || `Game ${alert.appid}`}
 					</button>
@@ -80,7 +80,7 @@ export function Settings() {
 				}}
 			/>
 			<div style={{ ...row, marginTop: '16px' }}>
-				<div style={{ flex: '1 1 0', minWidth: 0 }}>
+				<div style={{ flex: '1 1 150px', minWidth: 0 }}>
 					<div style={{ color: '#fff', fontSize: '15px' }}>Check finished games</div>
 					<div style={muted} role="status">
 						{progress ?? note ?? 'Runs by itself shortly after Steam starts, then every few hours.'}
@@ -115,7 +115,7 @@ export function Settings() {
 				</div>
 				{games.slice(0, shown).map(([appid, game]) => (
 					<div key={appid} style={{ ...line, ...row, padding: '7px 0', fontSize: '13px' }}>
-						<button style={{ ...link, flex: '1 1 0', minWidth: 0 }} title="Open the game's page" onClick={() => openGame(Number(appid))}>
+						<button style={{ ...link, flex: '1 1 150px', minWidth: 0 }} title="Open the game's page" onClick={() => openGame(Number(appid))}>
 							{game.name || `Game ${appid}`}
 						</button>
 						<span style={muted}>
