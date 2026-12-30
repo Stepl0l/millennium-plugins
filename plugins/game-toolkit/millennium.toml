@@ -1,0 +1,17 @@
+[plugin]
+id = "local.game-toolkit"
+name = "Game Toolkit"
+version = "0.4.2"
+author = "Local"
+description = "Folder shortcuts, save backups, launch option profiles and screenshot copies for your games."
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[frontend]
+entry = "frontend/index.tsx"
+
+[compiler]
+# "auto" would install straight into Steam; "dist" only builds here.
+output_path = "dist"

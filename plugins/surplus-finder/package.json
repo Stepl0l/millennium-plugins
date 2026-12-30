@@ -1,0 +1,16 @@
+{
+  "name": "surplus-finder",
+  "private": true,
+  "scripts": {
+    "dev": "starlight watch",
+    "build": "starlight pack",
+    "prepare": "starlight lsp",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@steambrew/starlight": "1.1.7",
+    "@types/react": "19.1.1",
+    "@types/react-dom": "19.1.1",
+    "typescript": "^5.9.0"
+  }
+}

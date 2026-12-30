@@ -1,0 +1,627 @@
+{
+ "US": [
+  {
+   "id": 224060,
+   "success": 15,
+   "visible": false,
+   "name": ""
+  },
+  {
+   "id": 350280,
+   "success": 15,
+   "visible": false,
+   "name": ""
+  },
+  {
+   "id": 50300,
+   "success": 1,
+   "visible": true,
+   "name": "Spec Ops: The Line",
+   "type": 0,
+   "unlisted": true,
+   "release": {
+    "steam_release_date": 1340989200
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ]
+  },
+  {
+   "id": 241560,
+   "success": 1,
+   "visible": true,
+   "name": "The Crew™",
+   "type": 0,
+   "unlisted": true,
+   "release": {
+    "steam_release_date": 1417543200
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ],
+   "purchase_notes": [
+    {
+     "text_bbcode": "All editions and additional content for The Crew are no longer available for purchase.\r\nThe game will remain playable until March 31st, 2024, for all The Crew o"
+    }
+   ]
+  },
+  {
+   "id": 1293830,
+   "success": 1,
+   "visible": true,
+   "name": "Forza Horizon 4",
+   "type": 0,
+   "unlisted": true,
+   "release": {
+    "steam_release_date": 1615312080,
+    "original_release_date": 0
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ]
+  },
+  {
+   "id": 2443720,
+   "success": 1,
+   "visible": true,
+   "name": "Concord™",
+   "type": 0,
+   "unlisted": true,
+   "release": {
+    "steam_release_date": 1724432220
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ],
+   "purchase_notes": [
+    {
+     "text_bbcode": "PlayStation Network Account required, subject to the PlayStation Terms of Services and User Agreement [url=http://www.playstationnetwork.com/terms-of-service]ht"
+    }
+   ]
+  },
+  {
+   "id": 394230,
+   "success": 1,
+   "visible": true,
+   "name": "Battleborn",
+   "type": 0,
+   "unlisted": true,
+   "release": {
+    "steam_release_date": 1462294800
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ]
+  },
+  {
+   "id": 211420,
+   "success": 1,
+   "visible": true,
+   "name": "DARK SOULS™: Prepare To Die™ Edition",
+   "type": 0,
+   "unlisted": true,
+   "release": {
+    "steam_release_date": 1345791600
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ],
+   "purchase_notes": [
+    {
+     "text_bbcode": "Microsoft Xbox Controller for Windows® (or equivalent) is strongly recommended."
+    },
+    {
+     "text_bbcode": "Online services are no longer available for this product."
+    }
+   ]
+  },
+  {
+   "id": 301520,
+   "success": 1,
+   "visible": true,
+   "name": "Robocraft",
+   "type": 0,
+   "unlisted": true,
+   "release": {
+    "steam_release_date": 1503580635
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ]
+  },
+  {
+   "id": 24960,
+   "success": 1,
+   "visible": true,
+   "name": "Battlefield: Bad Company™ 2",
+   "type": 0,
+   "unlisted": true,
+   "release": {
+    "steam_release_date": 1267560000
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ]
+  },
+  {
+   "id": 3970,
+   "success": 1,
+   "visible": true,
+   "name": "Prey",
+   "type": 14,
+   "release": {
+    "steam_release_date": 1164924000,
+    "original_release_date": 1152514800
+   },
+   "store_url_path_override": "http://www.prey.com/"
+  },
+  {
+   "id": 202170,
+   "success": 1,
+   "visible": true,
+   "name": "Sleeping Dogs",
+   "type": 0,
+   "related_items": {
+    "demo_appid": [
+     215220
+    ],
+    "demos": [
+     {
+      "appid": 215220,
+      "show_above_purchase": false
+     }
+    ]
+   },
+   "release": {
+    "steam_release_date": 0
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ],
+   "purchase_notes": [
+    {
+     "text_bbcode": "This version of Sleeping Dogs is no longer available, but you can still purchase DLC for it. For the full game, please see the new Sleeping Dogs: Definitive Edi"
+    }
+   ]
+  },
+  {
+   "id": 271590,
+   "success": 1,
+   "visible": true,
+   "name": "Grand Theft Auto V Legacy",
+   "type": 0,
+   "unlisted": true,
+   "release": {
+    "steam_release_date": 1428966000,
+    "original_release_date": 1428994800
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    },
+    {
+     "name": "sharkcards"
+    }
+   ]
+  },
+  {
+   "id": 105600,
+   "success": 1,
+   "visible": true,
+   "name": "Terraria",
+   "type": 0,
+   "release": {
+    "steam_release_date": 1305568020
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ],
+   "best_purchase_option": {
+    "packageid": 8183
+   },
+   "purchase_options": [
+    {
+     "purchase_option_name": "Terraria"
+    },
+    {
+     "purchase_option_name": "Terraria 4-Pack"
+    }
+   ]
+  },
+  {
+   "id": 620,
+   "success": 1,
+   "visible": true,
+   "name": "Portal 2",
+   "type": 0,
+   "related_items": {
+    "provides_engine_appid": [
+     620
+    ]
+   },
+   "release": {
+    "steam_release_date": 1303186800
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ],
+   "best_purchase_option": {
+    "packageid": 7877
+   },
+   "purchase_options": [
+    {
+     "purchase_option_name": "Portal 2"
+    },
+    {
+     "purchase_option_name": "Portal 2 - The Final Hours"
+    }
+   ]
+  },
+  {
+   "id": 72850,
+   "success": 1,
+   "visible": true,
+   "name": "The Elder Scrolls V: Skyrim",
+   "type": 0,
+   "unlisted": true,
+   "related_items": {
+    "provides_engine_appid": [
+     72850
+    ]
+   },
+   "release": {
+    "steam_release_date": 1320969600
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ],
+   "best_purchase_option": {
+    "packageid": 12248
+   },
+   "purchase_options": [
+    {
+     "purchase_option_name": "The Elder Scrolls V: Skyrim"
+    }
+   ]
+  },
+  {
+   "id": 17450,
+   "success": 1,
+   "visible": true,
+   "name": "Dragon Age: Origins",
+   "type": 0,
+   "unlisted": true,
+   "release": {
+    "steam_release_date": 1257519660,
+    "original_release_date": 1257494400
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ],
+   "purchase_options": [
+    {
+     "purchase_option_name": "Dragon Age: Origins - Ultimate Edition"
+    }
+   ]
+  },
+  {
+   "id": 380,
+   "success": 1,
+   "visible": true,
+   "name": "Half-Life 2: Episode One",
+   "type": 0,
+   "unlisted": true,
+   "related_items": {
+    "provides_engine_appid": [
+     380,
+     220
+    ]
+   },
+   "release": {
+    "steam_release_date": 1149145200
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ],
+   "purchase_options": [
+    {
+     "purchase_option_name": "The Orange Box"
+    }
+   ]
+  },
+  {
+   "id": 8980,
+   "success": 1,
+   "visible": true,
+   "name": "Borderlands Game of the Year",
+   "type": 0,
+   "unlisted": true,
+   "release": {
+    "steam_release_date": 1693486800
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ],
+   "best_purchase_option": {
+    "packageid": 212504
+   },
+   "purchase_options": [
+    {
+     "purchase_option_name": "Borderlands GOTY Enhanced"
+    },
+    {
+     "purchase_option_name": "Legendary Collection"
+    }
+   ]
+  },
+  {
+   "id": 440,
+   "success": 1,
+   "visible": true,
+   "name": "Team Fortress 2",
+   "type": 0,
+   "is_free": true,
+   "related_items": {
+    "provides_engine_appid": [
+     216,
+     440
+    ]
+   },
+   "release": {
+    "steam_release_date": 1191999600,
+    "original_release_date": 1191999600
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ],
+   "purchase_options": [
+    {
+     "purchase_option_name": "The Orange Box"
+    }
+   ]
+  },
+  {
+   "id": 570,
+   "success": 1,
+   "visible": true,
+   "name": "Dota 2",
+   "type": 0,
+   "is_free": true,
+   "release": {
+    "steam_release_date": 1373389200,
+    "original_release_date": 0
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ]
+  },
+  {
+   "id": 583950,
+   "success": 1,
+   "visible": true,
+   "name": "Artifact",
+   "type": 0,
+   "is_free": true,
+   "release": {
+    "steam_release_date": 1543438800
+   },
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ],
+   "purchase_options": [
+    {
+     "purchase_option_name": "Artifact Classic"
+    },
+    {
+     "purchase_option_name": "Artifact Foundry"
+    }
+   ]
+  },
+  {
+   "id": 5630490,
+   "success": 1,
+   "visible": true,
+   "name": "Speedrun Controversy",
+   "type": 0,
+   "is_coming_soon": true,
+   "release": {
+    "steam_release_date": 1798598640,
+    "is_coming_soon": true,
+    "coming_soon_display": "date_full"
+   }
+  },
+  {
+   "id": 2138330,
+   "success": 1,
+   "visible": true,
+   "name": "Cyberpunk 2077: Phantom Liberty",
+   "type": 4,
+   "related_items": {
+    "parent_appid": 1091500
+   },
+   "release": {
+    "steam_release_date": 1695683076
+   },
+   "best_purchase_option": {
+    "packageid": 938169
+   },
+   "purchase_options": [
+    {
+     "purchase_option_name": "Cyberpunk 2077: Phantom Liberty"
+    },
+    {
+     "purchase_option_name": "Cyberpunk 2077: Phantom Liberty with Immerse Gamepack"
+    }
+   ]
+  },
+  {
+   "id": 231120,
+   "success": 1,
+   "visible": true,
+   "name": "Euro Truck Simulator 2 Demo",
+   "type": 1,
+   "is_free": true,
+   "related_items": {
+    "parent_appid": 227300
+   },
+   "release": {
+    "steam_release_date": 1360361880
+   }
+  },
+  {
+   "id": 10190,
+   "success": 1,
+   "visible": true,
+   "name": "Call of Duty®: Modern Warfare® 2 - Multiplayer",
+   "type": 14,
+   "related_items": {
+    "parent_appid": 10180
+   },
+   "release": {},
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ]
+  },
+  {
+   "id": 1449560,
+   "success": 1,
+   "visible": true,
+   "name": "Metro Exodus Enhanced Edition",
+   "type": 14,
+   "related_items": {
+    "parent_appid": 412020
+   },
+   "release": {},
+   "store_url_path_override": "https://store.steampowered.com/app/412020/Metro_Exodus/",
+   "package_groups": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "subscriptions"
+    }
+   ]
+  },
+  {
+   "id": 480,
+   "success": 15,
+   "visible": false,
+   "name": ""
+  }
+ ],
+ "RU": [
+  {
+   "id": 612880,
+   "success": 15,
+   "visible": false,
+   "name": "Wolfenstein II: The New Colossus",
+   "unvailable_for_country_restriction": true
+  },
+  {
+   "id": 1888930,
+   "success": 15,
+   "visible": false,
+   "name": "The Last of Us™ Part I",
+   "unvailable_for_country_restriction": true
+  }
+ ],
+ "savedOn": "2026-12-29"
+}

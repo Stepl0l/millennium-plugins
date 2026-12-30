@@ -1,0 +1,17 @@
+[plugin]
+id = "local.whats-changed"
+name = "What Changed"
+version = "0.1.0"
+author = "Local"
+description = "Shows the updates you missed since you last played a game."
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[frontend]
+entry = "frontend/index.tsx"
+
+[compiler]
+# "auto" would install straight into Steam; "dist" only builds here.
+output_path = "dist"

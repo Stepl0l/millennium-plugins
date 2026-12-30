@@ -1,0 +1,7 @@
+/node_modules/
+.millennium/
+dist/
+.tools/
+__pycache__/
+.millennium/lsp/
+tests/clicktest/out.js

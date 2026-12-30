@@ -1,0 +1,17 @@
+[plugin]
+id = "local.leftover-cleaner"
+name = "Leftover Cleaner"
+version = "0.3.0"
+author = "Local"
+description = "Finds files left behind by uninstalled games clears shader caches, and moves what you choose to the Recycle Bin."
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[frontend]
+entry = "frontend/index.tsx"
+
+[compiler]
+# "auto" would install straight into Steam; "dist" only builds here.
+output_path = "dist"

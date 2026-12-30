@@ -1,0 +1,6 @@
+node_modules/
+.millennium/
+dist/
+.tools/
+__pycache__/
+.millennium/lsp/

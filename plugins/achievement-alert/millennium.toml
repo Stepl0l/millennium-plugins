@@ -1,0 +1,17 @@
+[plugin]
+id = "local.achievement-alert"
+name = "Achievement Alert"
+version = "0.1.0"
+author = "Local"
+description = "Tells you when a finished game gets new achievements."
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[frontend]
+entry = "frontend/index.tsx"
+
+[compiler]
+# "auto" would install straight into Steam; "dist" only builds here.
+output_path = "dist"

@@ -1,0 +1,17 @@
+[plugin]
+id = "local.surplus-finder"
+name = "Surplus Finder"
+version = "0.1.0"
+author = "Local"
+description = "Lists duplicate items and cards you no longer need."
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[frontend]
+entry = "frontend/index.tsx"
+
+[compiler]
+# "auto" would install straight into Steam; "dist" only builds here.
+output_path = "dist"

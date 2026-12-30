@@ -1,0 +1,17 @@
+[plugin]
+id = "local.playtime-history"
+name = "Playtime History"
+version = "0.1.0"
+author = "Local"
+description = "Charts how much you play over time."
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[frontend]
+entry = "frontend/index.tsx"
+
+[compiler]
+# "auto" would install straight into Steam; "dist" only builds here.
+output_path = "dist"

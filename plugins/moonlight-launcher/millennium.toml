@@ -1,0 +1,17 @@
+[plugin]
+id = "local.moonlight-launcher"
+name = "Moonlight Launcher"
+version = "0.1.0"
+author = "Local"
+description = "Starts games from another PC through Moonlight."
+
+[backend]
+entry = "backend/main.lua"
+sources = ["backend/**/*.lua"]
+
+[frontend]
+entry = "frontend/index.tsx"
+
+[compiler]
+# "auto" would install straight into Steam; "dist" only builds here.
+output_path = "dist"
