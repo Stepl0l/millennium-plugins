@@ -16,12 +16,28 @@ Nine plugins for [Millennium](https://steambrew.app), the Steam client mod frame
 
 ## Install
 
-1. Install [Millennium](https://steambrew.app).
-2. Copy the `.star` files you want from [`install`](install) to `C:\Program Files (x86)\Steam\millennium\plugins`.
-3. Choose **Steam > Exit**, then open Steam again.
-4. Turn the plugins on in Millennium's plugin list.
+These steps also work after reinstalling Windows.
+
+1. Install Steam and sign in.
+2. Install [Millennium](https://steambrew.app), then open Steam once so it can set itself up.
+3. On this page, choose **Code > Download ZIP**.
+4. Right-click the ZIP, choose **Extract All**, then open the `install` folder inside.
+5. Copy the `.star` files you want into `C:\Program Files (x86)\Steam\millennium\plugins`. If Windows asks for permission, choose **Continue**.
+6. Choose **Steam > Exit**, then open Steam again.
+7. Turn the plugins on in Millennium's plugin list.
+
+For just one plugin, open the [`install`](install) folder here, click its `.star` file and press the download button. Then carry on from step 5.
 
 Moonlight Launcher goes on the PC you play on, not the one that runs the game.
+
+### Before you wipe a PC
+
+Your own data is not part of this download. Copy these folders to another drive or the cloud:
+
+- `Documents\Game Toolkit Backups`: save backups and launch profiles. If you chose another backup folder, copy that too.
+- `Documents\Steam Playtime History`: your recorded play time.
+
+After reinstalling, put them back in Documents before you turn the plugins on. If you used another backup folder, put it back in the same place and choose it again in Game Toolkit. Other plugin settings may return to their defaults.
 
 ## Status
 
