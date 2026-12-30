@@ -3,7 +3,7 @@ local logger = require("logger")
 local millennium = require("millennium")
 
 -- Must match frontend/version.ts and millennium.toml.
-local VERSION = "0.1.0"
+local VERSION = "0.2.0"
 local URL = "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json="
 local MAX_IDS = 100
 

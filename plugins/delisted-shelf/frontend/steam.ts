@@ -10,15 +10,17 @@ export interface Game {
 	sort: string;
 	minutes: number;
 	installed: boolean;
+	/** Borrowed from a family member. */
+	shared: boolean;
 	memory: Memory;
 	app: any;
 }
 
-/** Games on this account. Leaves out tools, demos, betas, non-Steam games and games borrowed from family. */
-export function ownedGames(): Game[] {
+/** Games on this account and those shared by family. Leaves out tools, demos, betas and non-Steam games. */
+export function libraryGames(): Game[] {
 	const games: Game[] = [];
 	for (const app of w.appStore?.allApps ?? []) {
-		if (app.app_type !== GAME || app.BIsModOrShortcut?.() || !app.BIsOwned?.() || app.owner_account_id) continue;
+		if (app.app_type !== GAME || app.BIsModOrShortcut?.() || !app.BIsOwned?.()) continue; // Steam counts shared games as owned too.
 		const released = Number(app.rt_steam_release_date) || 0;
 		games.push({
 			id: app.appid,
@@ -26,6 +28,7 @@ export function ownedGames(): Game[] {
 			sort: (app.sort_as || app.display_name || '').toLowerCase(),
 			minutes: app.minutes_playtime_forever ?? 0,
 			installed: !!app.local_per_client_data?.installed,
+			shared: !!app.owner_account_id,
 			memory: {
 				reviewed: !!(app.review_percentage_with_bombs || app.review_percentage_without_bombs || app.metacritic_score),
 				released: released > 0 && released < Date.now() / 1000,

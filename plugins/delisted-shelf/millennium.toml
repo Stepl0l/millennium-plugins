@@ -1,9 +1,9 @@
 [plugin]
 id = "local.delisted-shelf"
 name = "Delisted Shelf"
-version = "0.1.0"
+version = "0.2.0"
 author = "Local"
-description = "Marks games you own that left the store."
+description = "Shows games in your library that left the store."
 
 [backend]
 entry = "backend/main.lua"
@@ -13,5 +13,5 @@ sources = ["backend/**/*.lua"]
 entry = "frontend/index.tsx"
 
 [compiler]
-# "auto" would install straight into Steam; "dist" only builds here.
+# "auto" installs into Millennium; "dist" builds here only.
 output_path = "dist"

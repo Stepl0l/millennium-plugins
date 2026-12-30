@@ -2,9 +2,10 @@ import { DialogButton } from 'millennium';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { cancel, check, getState, isStale, load, setCountry, subscribe, type Entry } from './checker';
 import { LABELS, REASONS, type Status } from './classify';
-import { coverUrls, openGamePage, ownedGames, type Game } from './steam';
+import { coverUrls, libraryGames, openGamePage, type Game } from './steam';
 import { needsRestart } from './version';
 
+const SHARED_KEY = 'delisted-shelf-shared';
 const PAGE_SIZE = 60;
 const ACCENT = 'var(--gd-accent, var(--gr-accent-text, #66c0f4))';
 const muted = { color: '#8f98a0', fontSize: '12px', lineHeight: '17px' };
@@ -59,7 +60,14 @@ function Card({ game, entry }: { game: Game; entry: Entry }) {
 			onClick={() => openGamePage(game.id)}
 			style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', minWidth: 0, color: '#dcdedf', fontSize: '13px', lineHeight: '17px' }}
 		>
-			<Cover game={game} />
+			<div style={{ position: 'relative' }}>
+				<Cover game={game} />
+				{game.shared && (
+					<div style={{ position: 'absolute', top: '6px', left: '6px', padding: '1px 6px', borderRadius: '3px', background: '#000000cc', color: '#fff', fontSize: '11px' }}>
+						Shared
+					</div>
+				)}
+			</div>
 			<div style={{ color: '#fff', marginTop: '7px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{game.name}</div>
 			<div style={{ color: COLORS[entry.status] ?? '#8f98a0', fontSize: '12px' }}>{LABELS[entry.status]}</div>
 			<div style={muted}>
@@ -69,9 +77,28 @@ function Card({ game, entry }: { game: Game; entry: Entry }) {
 	);
 }
 
+function Switch({ label, on, disabled, onChange }: { label: string; on: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
+	return (
+		<button
+			type="button"
+			role="switch"
+			aria-checked={on}
+			disabled={disabled}
+			onClick={() => onChange(!on)}
+			style={{ ...field, display: 'inline-flex', alignItems: 'center', gap: '9px', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1 }}
+		>
+			<span style={{ position: 'relative', width: '30px', height: '16px', borderRadius: '8px', background: on ? ACCENT : '#ffffff33', transition: 'background .15s' }}>
+				<span style={{ position: 'absolute', top: '2px', left: on ? '16px' : '2px', width: '12px', height: '12px', borderRadius: '50%', background: '#fff', transition: 'left .15s' }} />
+			</span>
+			{label}
+		</button>
+	);
+}
+
 export function Page() {
 	const state = useSyncExternalStore(subscribe, getState);
-	const [games, setGames] = useState<Game[]>([]);
+	const [library, setLibrary] = useState<Game[]>([]);
+	const [shared, setShared] = useState(() => localStorage.getItem(SHARED_KEY) === '1');
 	const [filter, setFilter] = useState(FILTERS[0]);
 	const [search, setSearch] = useState('');
 	const [shown, setShown] = useState(PAGE_SIZE);
@@ -81,16 +108,18 @@ export function Page() {
 	useEffect(() => {
 		let open = true;
 		load();
-		setGames(ownedGames());
+		setLibrary(libraryGames());
 		needsRestart().then((needed) => open && setRestart(needed));
 		return () => {
 			open = false;
 		};
 	}, []);
 	useEffect(() => setCountryText(state.country), [state.country]);
-	useEffect(() => setShown(PAGE_SIZE), [filter, search]);
+	useEffect(() => setShown(PAGE_SIZE), [filter, search, shared]);
 
 	const { results, running } = state;
+	const games = library.filter((game) => shared || !game.shared);
+	const sharedCount = library.filter((game) => game.shared).length;
 	const count = (statuses: Status[]) => games.filter((game) => results[game.id] && statuses.includes(results[game.id].status)).length;
 	const unchecked = games.filter((game) => !results[game.id]).length;
 	const due = games.filter((game) => isStale(results[game.id])).length;
@@ -102,7 +131,7 @@ export function Page() {
 
 	const summary = running
 		? `Checked ${state.done} of ${state.total}…`
-		: !games.length
+		: !library.length
 			? "Steam hasn't loaded your games yet. Close this page and open it again."
 			: `${games.length} games, ${unchecked} not checked yet${due > unchecked ? `, ${due - unchecked} due for another check` : ''}`;
 
@@ -110,7 +139,7 @@ export function Page() {
 		<div style={{ padding: '4px 0 24px' }}>
 			<div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
 				<div style={{ flex: '1 1 0', minWidth: 0 }}>
-					<div style={{ color: '#fff', fontSize: '15px' }}>Games you own that left the store</div>
+					<div style={{ color: '#fff', fontSize: '15px' }}>{shared ? 'Games you own or borrow that left the store' : 'Games you own that left the store'}</div>
 					<div role="status" style={muted}>
 						{summary}
 						{!running && state.message && ` · ${state.message}`}
@@ -153,6 +182,17 @@ export function Page() {
 						style={{ ...field, width: '26px', padding: '2px 6px', textAlign: 'center' }}
 					/>
 				</label>
+			</div>
+			<div style={{ marginTop: '12px' }}>
+				<Switch
+					label={`Family shared (${sharedCount})`}
+					on={shared}
+					disabled={running}
+					onChange={(on) => {
+						localStorage.setItem(SHARED_KEY, on ? '1' : '0');
+						setShared(on);
+					}}
+				/>
 			</div>
 
 			<div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', margin: '18px 0 14px' }}>

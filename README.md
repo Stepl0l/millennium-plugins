@@ -10,7 +10,7 @@ Nine plugins for [Millennium](https://steambrew.app), the Steam client mod frame
 | What Changed | Lists a game's updates since you last played it |
 | Playtime History | Charts your play time by day, week or month, from the day you turn it on |
 | Surplus Finder | Lists duplicate cards, backgrounds and emoticons. It cannot sell or trade |
-| Delisted Shelf | Collects your games that are no longer sold on Steam |
+| Delisted Shelf | Collects your games that are no longer sold on Steam, with a switch to include family shared games |
 | Achievement Alert | Tells you when a game you finished gets new achievements |
 | Moonlight Launcher | Streams a game from another PC with Moonlight. See [its setup guide](plugins/moonlight-launcher/SETUP.md) |
 
