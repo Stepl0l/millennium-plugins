@@ -4,7 +4,7 @@ Nine plugins for [Millennium](https://steambrew.app), the Steam client mod frame
 
 | Plugin | What it does |
 | --- | --- |
-| Game Toolkit | Folder shortcuts, disk space, save backups, launch option checkboxes and profiles, a starting volume and screenshot copies on each game's page |
+| Game Toolkit | Folder shortcuts, disk space, save backups, launch option checkboxes and profiles, a starting volume that remembers your changes, and screenshot copies on each game's page |
 | Plugins Tab | Adds a Plugins tab at the top of Steam that opens every plugin's page at full width |
 | Leftover Cleaner | Finds folders left by uninstalled games, and shader caches, and moves them to the Recycle Bin |
 | What Changed | Lists a game's updates since you last played it |
@@ -16,7 +16,7 @@ Nine plugins for [Millennium](https://steambrew.app), the Steam client mod frame
 
 Also here:
 
-- **Recent Chats, faster copy:** a changed version of [Recent Chats](https://github.com/Alex979/Steam-Recent-Chats-plugin) by Alex979 (MIT License). It no longer slows Steam down on accounts with thousands of chats, and it lists unread chats first. See [what was changed](install/recent-chats/CHANGES.md).
+- **Recent Chats, faster copy:** a changed version of [Recent Chats](https://github.com/Alex979/Steam-Recent-Chats-plugin) by Alex979 (MIT License). It no longer slows Steam down on accounts with thousands of chats, lets you choose how many chats to load, and lists unread chats first. See [what was changed](install/recent-chats/CHANGES.md).
 - **Red name:** a small style that always shows your own name in red. See [Red name](#red-name).
 
 ## Install

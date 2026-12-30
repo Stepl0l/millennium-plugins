@@ -1,7 +1,7 @@
 [plugin]
 id = "local.game-toolkit"
 name = "Game Toolkit"
-version = "0.6.0"
+version = "0.7.0"
 author = "Local"
 description = "Folder shortcuts, save backups, launch option profiles and screenshot copies for your games."
 

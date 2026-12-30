@@ -118,15 +118,32 @@ end
 local windows
 local done = {}
 
--- Sets programs inside `folder` to `level` (0 to 1). Each sound is set once, so later changes in the mixer stay,
--- unless `again` is true. Returns how many were set.
-function M.set(folder, level, again)
+-- Calls visit(name, get, set) for every sound made by a program inside `folder`.
+local function each_in(folder, visit)
     windows = windows or (M.windows or load_windows)()
     if not windows then error("unsupported", 0) end
     folder = folder:gsub("/", "\\"):gsub("\\+$", ""):lower() .. "\\"
-    local changed = 0
     windows.each(function(path, name, get, set)
-        if path:lower():sub(1, #folder) ~= folder or (done[name] and not again) then return end
+        if path:lower():sub(1, #folder) == folder then visit(name, get, set) end
+    end)
+end
+
+-- The current levels (0 to 1) of programs inside `folder`, as a list of { name, level }.
+function M.levels(folder)
+    local list = {}
+    each_in(folder, function(name, get)
+        local level = get()
+        if level then list[#list + 1] = { name = name, level = level } end
+    end)
+    return list
+end
+
+-- Sets programs inside `folder` to `level` (0 to 1). Each sound is set once, so later changes in the mixer stay,
+-- unless `again` is true. Returns how many were set.
+function M.set(folder, level, again)
+    local changed = 0
+    each_in(folder, function(name, get, set)
+        if done[name] and not again then return end
         local now = get()
         if now and (math.abs(now - level) < 0.005 or set(level)) then
             done[name] = true

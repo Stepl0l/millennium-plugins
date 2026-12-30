@@ -15,7 +15,7 @@ local function valid_appid(appid)
 end
 
 -- Must match frontend/version.ts and millennium.toml.
-local VERSION = "0.6.0"
+local VERSION = "0.7.0"
 
 ---@ffi
 --- The version of this backend. Steam can load a newer menu while an older backend is still running.
@@ -54,6 +54,22 @@ function set_game_volume(appid, percent, again)
     local ok, result = pcall(volume.set, folder, percent / 100, again == true)
     if ok then return json.encode({ code = "ok", changed = result }) end
     return json.encode({ code = "failed", detail = tostring(result) })
+end
+
+---@ffi
+--- A running game's levels in Windows' volume mixer, as JSON: { code, sounds = { { name, percent } } }
+---@param appid number
+---@return string
+function get_game_volume(appid)
+    local folder = valid_appid(appid) and steam.install_dir(appid)
+    if not folder then return '{"code":"failed"}' end
+    local ok, list = pcall(volume.levels, folder)
+    if not ok then return json.encode({ code = "failed", detail = tostring(list) }) end
+    local sounds = {}
+    for i, sound in ipairs(list) do
+        sounds[i] = { name = sound.name, percent = math.floor(sound.level * 100 + 0.5) }
+    end
+    return json.encode({ code = "ok", sounds = #sounds > 0 and sounds or nil })
 end
 
 local function failure(reason)

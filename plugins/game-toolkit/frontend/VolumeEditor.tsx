@@ -1,7 +1,7 @@
 import { ConfirmModal, DialogButton, ToggleField } from 'millennium';
 import { useState } from 'react';
 import { appName } from './steam';
-import { applyNow, describe, type Level, levelForAll, ownLevel, setLevelForAll, setOwnLevel } from './volume';
+import { applyNow, describe, type Level, levelForAll, ownLevel, remembers, setLevelForAll, setOwnLevel, setRemembers } from './volume';
 
 const DEFAULT = 30;
 const muted = { color: '#8f98a0', fontSize: '12px', lineHeight: '17px' };
@@ -67,6 +67,7 @@ export function VolumeEditor({ appId, closeModal }: { appId: number; closeModal?
 /** The starting volume for every game, on the plugin's own page. */
 export function VolumeSettings() {
 	const [level, setLevel] = useState<Level>(levelForAll);
+	const [remember, setRemember] = useState(remembers);
 	const change = (value: Level) => {
 		setLevelForAll(value);
 		setLevel(value);
@@ -80,6 +81,17 @@ export function VolumeSettings() {
 				onChange={(on: boolean) => change(on ? DEFAULT : null)}
 			/>
 			{level !== null && <Slider value={level} onChange={change} />}
+			<div style={{ marginTop: '16px' }}>
+				<ToggleField
+					label="Remember volume changes"
+					description="If you change a game's level in Windows' volume mixer while you play, it starts at that level next time."
+					checked={remember}
+					onChange={(on: boolean) => {
+						setRemembers(on);
+						setRemember(on);
+					}}
+				/>
+			</div>
 		</div>
 	);
 }

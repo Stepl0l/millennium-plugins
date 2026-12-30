@@ -140,6 +140,8 @@ class Backend(unittest.TestCase):
         self.assertEqual(put(100, 30, False), {"code": "ok", "changed": 1})
         self.assertEqual(level, {"a": 0.3, "b": 1.0, "c": 1.0})
         level["a"] = 0.8  # turned up by hand
+        self.assertEqual(json.loads(lua.globals().get_game_volume(100)), {"code": "ok", "sounds": [{"name": "a", "percent": 80}]})
+        self.assertEqual(json.loads(lua.globals().get_game_volume(999))["code"], "failed")
         self.assertEqual(put(100, 30, False)["changed"], 0)
         self.assertEqual(level["a"], 0.8)
         put(100, 0, True)
