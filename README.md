@@ -19,6 +19,12 @@ Also here:
 - **Recent Chats, faster copy:** a changed version of [Recent Chats](https://github.com/Alex979/Steam-Recent-Chats-plugin) by Alex979 (MIT License). It no longer slows Steam down on accounts with thousands of chats, lets you choose how many chats to load, and lists unread chats first. See [what was changed](install/recent-chats/CHANGES.md).
 - **Red name:** a small style that always shows your own name in red. See [Red name](#red-name).
 
+## What it looks like
+
+![The Playtime History page with a chart of hours played per day](screenshot.png)
+
+Playtime History, shown outside Steam with sample games.
+
 ## Install
 
 ### With the setup script
