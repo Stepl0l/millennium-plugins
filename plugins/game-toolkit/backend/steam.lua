@@ -47,6 +47,37 @@ function M.install_dir(appid)
     return nil
 end
 
+local function folders(path)
+    local found = {}
+    for _, entry in ipairs(fs.list(path) or {}) do
+        local inside = fs.join(path, entry.name)
+        if #found < 60 and fs.is_directory(inside) then found[#found + 1] = inside end
+    end
+    return found
+end
+
+-- The engine a game was made with, judged by its files: "unity", "unreal", "source", "source2", or "" if unknown.
+function M.engine(root)
+    if fs.exists(fs.join(root, "game", "bin", "win64", "engine2.dll")) then return "source2" end
+    local level = { root }
+    -- Some games keep everything one folder further in.
+    for _ = 1, 2 do
+        local deeper = {}
+        for _, path in ipairs(level) do
+            if fs.exists(fs.join(path, "UnityPlayer.dll")) then return "unity" end
+            local inside = folders(path)
+            for _, folder in ipairs(inside) do
+                if fs.exists(fs.join(folder, "gameinfo.txt")) then return "source" end
+                if folder:sub(-5) == "_Data" and (fs.exists(fs.join(folder, "globalgamemanagers")) or fs.exists(fs.join(folder, "mainData"))) then return "unity" end
+                if fs.is_directory(fs.join(folder, "Content", "Paks")) or fs.is_directory(fs.join(folder, "Binaries", "Win64")) then return "unreal" end
+                deeper[#deeper + 1] = folder
+            end
+        end
+        level = deeper
+    end
+    return ""
+end
+
 -- Every installed game's id and name, leaving out Steam's shared components.
 function M.installed()
     local names = {}

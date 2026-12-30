@@ -8,13 +8,14 @@ local pcgw = require("pcgw")
 local profiles = require("profiles")
 local screenshots = require("screenshots")
 local steam = require("steam")
+local volume = require("volume")
 
 local function valid_appid(appid)
     return type(appid) == "number" and appid >= 1 and appid < 2 ^ 31 and appid == math.floor(appid)
 end
 
 -- Must match frontend/version.ts and millennium.toml.
-local VERSION = "0.5.1"
+local VERSION = "0.6.0"
 
 ---@ffi
 --- The version of this backend. Steam can load a newer menu while an older backend is still running.
@@ -29,6 +30,30 @@ end
 ---@return string
 function get_install_folder(appid)
     return valid_appid(appid) and (steam.install_dir(appid)) or ""
+end
+
+---@ffi
+--- The engine a game was made with: unity, unreal, source, source2, or an empty string if unknown.
+---@param appid number
+---@return string
+function get_engine(appid)
+    local folder = valid_appid(appid) and steam.install_dir(appid)
+    local ok, engine = pcall(steam.engine, folder or "")
+    return folder and ok and engine or ""
+end
+
+---@ffi
+--- Sets a running game's level in Windows' volume mixer, once for each sound unless `again`. Returns JSON: { code, changed }
+---@param appid number
+---@param percent number
+---@param again boolean
+---@return string
+function set_game_volume(appid, percent, again)
+    local folder = valid_appid(appid) and steam.install_dir(appid)
+    if not folder or type(percent) ~= "number" or not (percent >= 0 and percent <= 100) then return '{"code":"failed"}' end
+    local ok, result = pcall(volume.set, folder, percent / 100, again == true)
+    if ok then return json.encode({ code = "ok", changed = result }) end
+    return json.encode({ code = "failed", detail = tostring(result) })
 end
 
 local function failure(reason)

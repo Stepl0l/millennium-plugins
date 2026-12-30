@@ -3,6 +3,7 @@ import { FolderMenu } from './FolderMenu';
 import { clearMessage } from './message';
 import { mountButton } from './playBar';
 import { watchGames } from './saves';
+import { watchVolume } from './volume';
 import { watchScreenshots } from './screenshots';
 import { Settings } from './Settings';
 
@@ -22,10 +23,12 @@ export default definePlugin(() => {
 		showContextMenu(<FolderMenu appId={appId} anchor={target} />, target, { bOverlapHorizontal: true });
 	});
 	const stopWatching = watchGames();
+	const stopVolume = watchVolume();
 	const stopScreenshots = watchScreenshots();
 	const unmount = () => {
 		removeButton();
 		stopWatching();
+		stopVolume();
 		stopScreenshots();
 		clearMessage();
 	};

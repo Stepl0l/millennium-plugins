@@ -1,0 +1,16 @@
+/* My name is always red. Works with any theme. Change the colour here. */
+:root {
+    --my-name-color: #ff3b3b;
+}
+/* Friends window */
+.currentUserContainer.currentUserContainer.currentUserContainer .labelHolder > div:first-child > div:first-child {
+    color: var(--my-name-color) !important;
+}
+/* Account button in the main window. Steam may rename this class in an update. */
+.VqBHOVNze5M-.VqBHOVNze5M-.VqBHOVNze5M- > :nth-child(2) {
+    color: var(--my-name-color) !important;
+}
+/* Chat messages, both friend chats and group chats */
+.SpeakerLineBreak.isCurrentUser.isCurrentUser.isCurrentUser .speakerName {
+    color: var(--my-name-color) !important;
+}

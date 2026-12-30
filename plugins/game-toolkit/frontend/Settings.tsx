@@ -1,6 +1,7 @@
 import { DialogButton, ToggleField } from 'millennium';
 import { useEffect, useRef, useState } from 'react';
 import { autoBackup, backUp, listGames, resultText } from './saves';
+import { VolumeSettings } from './VolumeEditor';
 import { ScreenshotSettings } from './ScreenshotSettings';
 import { openFolder } from './steam';
 
@@ -112,6 +113,7 @@ export function Settings() {
 				</div>
 			)}
 			<ScreenshotSettings />
+			<VolumeSettings />
 		</div>
 	);
 }

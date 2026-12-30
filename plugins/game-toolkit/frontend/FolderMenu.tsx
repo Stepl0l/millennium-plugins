@@ -6,6 +6,9 @@ import { SavesMenu } from './SavesMenu';
 import { listScreenshotGames } from './screenshots';
 import { accountId, appName, openFolder, openScreenshots, openWiki } from './steam';
 import { useNeedsRestart } from './version';
+import { openDialog } from './dialog';
+import { describeVolume } from './volume';
+import { VolumeEditor } from './VolumeEditor';
 
 interface DataFolders {
 	status: 'ok' | 'unlisted' | 'error';
@@ -88,6 +91,10 @@ export function FolderMenu({ appId, anchor }: { appId: number; anchor: HTMLEleme
 			<SavesMenu appId={appId} anchor={anchor} />
 			<MenuSeparator />
 			<LaunchMenu appId={appId} anchor={anchor} />
+			<MenuSeparator />
+			<MenuItem onClick={() => openDialog(<VolumeEditor appId={appId} />, anchor, 'Starting volume', 560, 380)}>
+				Starting volume: {describeVolume(appId)}…
+			</MenuItem>
 			<MenuSeparator />
 			<MenuItem onClick={() => openWiki(appId)}>PCGamingWiki</MenuItem>
 		</Menu>

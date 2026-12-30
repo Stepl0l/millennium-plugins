@@ -1,6 +1,7 @@
 import { MenuGroup, MenuItem, MenuSeparator } from 'millennium';
 import { useEffect, useState } from 'react';
 import { findActive, loadProfiles, Outcome, Profile, switchTo } from './profiles';
+import { OptionsEditor } from './OptionsEditor';
 import { ProfileEditor } from './ProfileEditor';
 import { openDialog } from './dialog';
 import { notify } from './message';
@@ -61,6 +62,11 @@ export function LaunchMenu({ appId, anchor }: { appId: number; anchor: HTMLEleme
 					</MenuItem>
 				))}
 			{ready && <MenuSeparator />}
+			{ready && (
+				<MenuItem onClick={() => openDialog(<OptionsEditor appId={appId} current={current} />, anchor, 'Common launch options', 640, 640)}>
+					Common options…
+				</MenuItem>
+			)}
 			{ready && (
 				<MenuItem onClick={() => openDialog(<ProfileEditor appId={appId} profiles={profiles} current={current} />, anchor, 'Launch profiles', 760, 520)}>
 					{profiles.length ? 'Edit profiles…' : 'Add a profile…'}

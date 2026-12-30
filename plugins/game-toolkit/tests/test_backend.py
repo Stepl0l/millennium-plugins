@@ -5,6 +5,7 @@ Everything happens in a temporary folder; no network and no real Steam files.
 import json
 import os
 import re
+import shutil
 import tempfile
 import unittest
 import urllib.parse
@@ -115,6 +116,36 @@ class Backend(unittest.TestCase):
         self.assertEqual(Path(get(100)), self.game)
         for bad in (999, 666, -1, 1.5, "100"):
             self.assertEqual(get(bad), "")
+
+    def test_engine_is_found_from_the_files(self):
+        get = self.lua.globals().get_engine
+        self.assertEqual([get(100), get(999), get("x")], ["", "", ""])
+        for path, engine in (("a/Game/Content/Paks/x.pak", "unreal"), ("hl2/gameinfo.txt", "source"), ("in/UnityPlayer.dll", "unity"),
+                             ("Old_Data/globalgamemanagers", "unity"), ("game/bin/win64/engine2.dll", "source2")):
+            file = self.game / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("x")
+            self.assertEqual(get(100), engine, path)
+            shutil.rmtree(self.game / path.split("/")[0])
+
+    def test_volume_only_reaches_the_games_own_programs_once(self):
+        lua, level = self.lua, {}
+        inside, beside = str(self.game / "bin/Run.exe"), str(self.game) + " 2\\x.exe"
+        def each(visit):
+            for path, name in ((inside, "a"), (beside, "b"), ("C:\\Windows\\x.exe", "c")):
+                level.setdefault(name, 1.0)
+                visit(path, name, lambda n=name: level[n], lambda value, n=name: level.update({n: value}) or True)
+        lua.globals().package.loaded["volume"].windows = lambda: lua.table_from({"each": each})
+        put = lambda *a: json.loads(lua.globals().set_game_volume(*a))
+        self.assertEqual(put(100, 30, False), {"code": "ok", "changed": 1})
+        self.assertEqual(level, {"a": 0.3, "b": 1.0, "c": 1.0})
+        level["a"] = 0.8  # turned up by hand
+        self.assertEqual(put(100, 30, False)["changed"], 0)
+        self.assertEqual(level["a"], 0.8)
+        put(100, 0, True)
+        self.assertEqual(level["a"], 0)
+        for bad in ((999, 30), (100, 101), (100, -1), (100, "5"), (100, float("nan"))):
+            self.assertEqual(put(*bad, False)["code"], "failed")
 
     def test_finds_saves_and_config(self):
         r = self.folders()
