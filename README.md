@@ -9,7 +9,7 @@ Nine plugins for [Millennium](https://steambrew.app), the Steam client mod frame
 | Leftover Cleaner | Finds folders left by uninstalled games, and shader caches, and moves them to the Recycle Bin |
 | What Changed | Lists a game's updates since you last played it |
 | Playtime History | Charts your play time by day, week or month, from the day you turn it on |
-| Surplus Finder | Marks spare cards, backgrounds and emoticons in your Steam inventory, shows which card sets you can finish or craft, and estimates what your inventory is worth. Its Sell button opens Steam's own sell window, where you set the price and confirm |
+| Surplus Finder | Marks spare cards, backgrounds and emoticons in your Steam inventory, shows which card sets you can finish or craft, and estimates what your spares, or your whole inventory, would list for. Its Sell button opens Steam's own sell window, where you set the price and confirm |
 | Delisted Shelf | Collects your games that are no longer sold on Steam, with a switch to include family shared games |
 | Achievement Alert | Tells you when a game you finished gets new achievements |
 | Moonlight Launcher | Streams a game from another PC with Moonlight. See [its setup guide](plugins/moonlight-launcher/SETUP.md) |

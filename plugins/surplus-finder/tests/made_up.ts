@@ -21,6 +21,7 @@ export const description = (entry: Entry) => ({
 	tradable: entry.tradable ?? 1,
 	marketable: entry.marketable ?? 1,
 	name: entry.name ?? `Item ${entry.classid}`,
+	market_hash_name: `${entry.appid ?? 10}-${entry.name ?? `Item ${entry.classid}`}`,
 	market_fee_app: entry.appid ?? 10,
 	tags: [
 		{ category: 'Game', internal_name: `app_${entry.appid ?? 10}`, localized_tag_name: entry.game ?? `Game ${entry.appid ?? 10}` },

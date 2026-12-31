@@ -10,6 +10,8 @@ export interface Description {
 	classid: string;
 	instanceid: string;
 	name: string;
+	/** The item's name on the Market, the same in every language. */
+	hash: string;
 	icon: string;
 	tradable: boolean;
 	marketable: boolean;
@@ -38,6 +40,8 @@ export interface Item {
 	count: number;
 	tradable: number;
 	marketable: number;
+	/** Its name on the Market, used to look up its price. Left out of lists saved by older versions. */
+	hash?: string;
 }
 export interface Surplus extends Item {
 	spare: number;
@@ -105,6 +109,7 @@ export function readPage(raw: any): Page {
 			classid: text(item?.classid),
 			instanceid: text(item?.instanceid) || '0',
 			name: text(item?.name),
+			hash: text(item?.market_hash_name),
 			icon: text(item?.icon_url),
 			tradable: Boolean(Number(item?.tradable ?? 0)),
 			marketable: Boolean(Number(item?.marketable ?? 0)),
@@ -164,6 +169,7 @@ export function groupItems(pages: Page[]): { items: Grouped[]; read: number; unk
 					count: 0,
 					tradable: 0,
 					marketable: 0,
+					hash: found.hash,
 					all: [],
 				};
 				items.set(asset.classid, item);

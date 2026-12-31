@@ -51,7 +51,7 @@ const have = (entries: Entry[]) => {
 	client = (after) => ({ result: 1, fields: page(after) });
 };
 beforeEach(() => {
-	[waits, sent, webCalls, version, full] = [[], [], [], '0.3.0', false];
+	[waits, sent, webCalls, version, full] = [[], [], [], '0.4.0', false];
 	store.clear();
 	web = () => '403\nnull';
 	badges = () => ({ result: 1, fields: { player_level: 1, badges: [] } });

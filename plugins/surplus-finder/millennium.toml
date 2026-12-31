@@ -1,7 +1,7 @@
 [plugin]
 id = "local.surplus-finder"
 name = "Surplus Finder"
-version = "0.3.0"
+version = "0.4.0"
 author = "Local"
 description = "Finds spare items in your inventory, helps you sell them, and shows card sets you can craft."
 

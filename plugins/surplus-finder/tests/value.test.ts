@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'bun:test';
-import { amount, countValue, money, Trouble, type Account, type Value } from '../webview/value';
+import { amount, countValue, money, priceSpares, sumSpares, Trouble, type Account, type SparePrices, type Value, type Wanted } from '../webview/value';
 
 const g = globalThis as any;
 const realTimeout = setTimeout;
@@ -88,4 +88,32 @@ test('damaged or full storage does not matter; stopping is quick', async () => {
 	const stop = new AbortController();
 	await expect(count(stop.signal, (text) => /prices: 2/.test(text) && stop.abort())).rejects.toThrow();
 	expect(asked.length).toBeLessThan(13);
+});
+const spares: Wanted[] = [{ appid: 753, hash: '10-A & B', count: 2 }, { appid: 753, hash: '753-Gems', count: 5 }];
+const priced = (list = spares, signal = new AbortController().signal, show: (t: string, p: SparePrices) => void = () => {}) => priceSpares(account, list, signal, show);
+test('spares: only their prices are asked for, and only sellable copies count', async () => {
+	const prices = await priced();
+	expect(prices).toEqual({ each: { '10-A & B': 0.03, '753-Gems': 0.5 }, sample: '0,50€' });
+	expect(sumSpares(spares, prices)).toEqual({ total: 2.56, priced: 7, sellable: 7, left: 0 });
+	expect([asked.length, asked.every((url) => url.startsWith('/market/priceoverview/'))]).toEqual([2, true]);
+});
+test('spares: prices are shared with the inventory count, both ways', async () => {
+	await priced();
+	asked = [];
+	await count();
+	expect(asked.filter((x) => x.includes('priceoverview')).length).toBe(1); // Only Sail.
+	asked = [];
+	await priced();
+	expect(asked).toEqual([]);
+});
+test('spares: stopping keeps what was found; nobody selling is not the same as no answer', async () => {
+	const stop = new AbortController();
+	let last: SparePrices | undefined;
+	await expect(priced(spares, stop.signal, (text, now) => ((last = now), /prices: 2/.test(text) && stop.abort()))).rejects.toThrow();
+	expect(sumSpares(spares, last!)).toEqual({ total: 2.5, priced: 5, sellable: 7, left: 1 });
+	store.clear();
+	answer = () => ({ success: true });
+	const rest = await priced();
+	expect([rest.each['10-A & B'], sumSpares(spares, rest).left]).toEqual([0, 0]);
+	expect(sumSpares([...spares, { appid: 753, hash: 'new', count: 1 }], rest).left).toBe(1);
 });

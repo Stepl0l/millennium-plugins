@@ -76,7 +76,7 @@ const econFile = current(withText('`Econ.GetInventoryItemsWithDescriptions#1`'))
 	const { clientPage, badgeLevels } = await import('../frontend/steam');
 	const page = await clientPage(fields.steamid, 'english', '');
 	expect(page.assets).toEqual([{ assetid: '31234567890', classid: '18446744073709551615', instanceid: '0', amount: 2 }]);
-	expect(page.descriptions[0]).toMatchObject({ name: 'Kärtchen 猫', tradable: true, marketable: false, appid: 10 });
+	expect(page.descriptions[0]).toMatchObject({ name: 'Kärtchen 猫', hash: '10-Kärtchen 猫', tradable: true, marketable: false, appid: 10 });
 	expect(page.descriptions[0].tags.map((tag) => tag.internal)).toEqual(['app_10', 'cardborder_1', 'item_class_2']);
 	expect([page.more, page.last, page.total]).toEqual([true, '31234567890', 5]);
 	expect(asked[0][0]).toBe('Econ.GetInventoryItemsWithDescriptions#1');

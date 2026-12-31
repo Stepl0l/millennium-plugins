@@ -80,6 +80,7 @@ test('names with (Trading Card) or (Foil) still match the list', () => {
 test('only copies the Market takes can be sold', () => {
 	const [item] = surplus([{ classid: '1', copies: 2 }, { classid: '1', instanceid: '7', copies: 2, tradable: 0, marketable: 0 }]);
 	expect([item.copies, item.sellable]).toEqual([['4', '1', '2'], ['1', '2']]);
+	expect(item.hash).toBe('10-Item 1');
 });
 test('filter, sort and search', () => {
 	const list = surplus([

@@ -2,7 +2,7 @@
 // functions directly. It marks spare items and adds views for spares and card sets. Choosing an item selects it in Steam's
 // own panel, and Sell opens Steam's own sell window, where the user sets the price and confirms.
 import { view, type CardSet, type Sort, type Surplus } from '../frontend/inventory';
-import { countValue, money, Stopped, Trouble, type Account, type Value } from './value';
+import { countValue, money, priceSpares, PRICE_PAUSE, Stopped, sumSpares, Trouble, type Account, type SparePrices, type Value, type Wanted } from './value';
 
 interface Shared {
 	steamId: string;
@@ -22,6 +22,9 @@ const CHECK_MS = 700;
 const SELL_CHECK_MS = 250;
 const SELL_WAIT_MS = 30_000; // Steam may have to load much of a big inventory before it reaches the item.
 const VALUE_STORE = 'surplus-finder.value.';
+const SPARES_STORE = 'surplus-finder.spares.';
+const STEAM_APP = 753; // Cards, backgrounds and emoticons are all sold as Steam's own items.
+const PRICE_NOTE = "at the lowest price on the Market before Steam's fee";
 const STYLE = `
 #sf-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px;padding:10px 12px;border-radius:6px;background:#0000004d;color:#c6d4df;font-size:13px;line-height:18px}
 #sf-bar .sf-text{flex:1 1 180px;min-width:0}
@@ -30,7 +33,8 @@ const STYLE = `
 #sf-bar button{padding:6px 14px;border:0;border-radius:4px;background:#ffffff1f;color:#fff;font:inherit;cursor:pointer}
 #sf-bar button:hover{background:#ffffff38}
 #sf-bar button.sf-main{background:var(--gd-accent,#1a9fff);color:#fff;text-shadow:0 1px 2px #0009}
-#sf-value{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;width:100%;padding-top:10px;border-top:1px solid #ffffff1a}
+#sf-bar button:disabled{opacity:.5;cursor:default}
+#sf-value,#sf-spares{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;width:100%;padding-top:10px;border-top:1px solid #ffffff1a}
 #sf-tools{display:flex;gap:8px;width:100%}
 #sf-tools input{flex:1;min-width:0;padding:6px 10px;border:1px solid #ffffff26;border-radius:4px;background:#0000004d;color:#fff;font:inherit}
 #sf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-bottom:16px}
@@ -50,6 +54,8 @@ const STYLE = `
 #sf-grid span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sf-grid .sf-name{color:#fff}
 #sf-grid .sf-count{color:#a3cf06;font-weight:bold}
+#sf-grid .sf-price{color:#fff}
+#sf-grid .sf-price:empty{display:none}
 .sf-mark{position:absolute;left:3px;top:3px;z-index:2;padding:0 5px;border-radius:3px;background:#5c7e10;color:#fff;font:bold 10px/15px Arial,sans-serif;pointer-events:none}
 .sf-spares #inventories,.sf-spares #inventory_pagecontrols{display:none!important}
 #sf-bar [hidden],#sf-grid[hidden],#sf-sets[hidden]{display:none!important}`;
@@ -103,7 +109,12 @@ function build(inventories: HTMLElement, first: Shared): void {
 	const valueText = el('div', 'sf-text');
 	const valueButton = el('button');
 	valueRow.append(valueText, valueButton);
-	bar.append(text, toggle, setsButton, checkButton, tools, valueRow);
+	const sparesRow = el('div');
+	sparesRow.id = 'sf-spares';
+	const sparesText = el('div', 'sf-text');
+	const sparesButton = el('button');
+	sparesRow.append(sparesText, sparesButton);
+	bar.append(text, toggle, setsButton, checkButton, tools, sparesRow, valueRow);
 	const setList = el('div');
 	setList.id = 'sf-sets';
 	const grid = el('div');
@@ -151,16 +162,32 @@ function build(inventories: HTMLElement, first: Shared): void {
 		return found;
 	}
 
-	let counting: AbortController | undefined;
+	/** The count under way. Only one runs at a time, because Steam limits how often prices can be asked for. */
+	let counting: { stop: AbortController; what: 'all' | 'spares' } | undefined;
 	let value: Value | undefined;
 	let valueDate = 0;
 	let valueNote = '';
-	try {
-		const saved = JSON.parse(localStorage.getItem(VALUE_STORE + first.steamId) ?? 'null');
-		if (typeof saved?.value?.total === 'number' && Array.isArray(saved.value.places)) [value, valueDate] = [saved.value, saved.date];
-	} catch {
-		// A damaged copy is ignored; the next count replaces it.
-	}
+	let spares: SparePrices | undefined;
+	let sparesDate = 0;
+	let sparesNote = '';
+	const stored = (store: string) => {
+		try {
+			return JSON.parse(localStorage.getItem(store + first.steamId) ?? 'null');
+		} catch {
+			return null; // A damaged copy is ignored; the next count replaces it.
+		}
+	};
+	const keep = (store: string, data: object) => {
+		try {
+			localStorage.setItem(store + first.steamId, JSON.stringify(data));
+		} catch {
+			// Without room, the result is only shown until the page closes.
+		}
+	};
+	const savedValue = stored(VALUE_STORE);
+	if (typeof savedValue?.value?.total === 'number' && Array.isArray(savedValue.value.places)) [value, valueDate] = [savedValue.value, savedValue.date];
+	const savedSpares = stored(SPARES_STORE);
+	if (savedSpares?.spares?.each && typeof savedSpares.spares.sample === 'string') [spares, sparesDate] = [savedSpares.spares, savedSpares.date];
 
 	function drawValue(): void {
 		const lines: string[] = [];
@@ -168,44 +195,102 @@ function build(inventories: HTMLElement, first: Shared): void {
 			const shown = value.places.slice(0, 4).map(({ name, total }) => `${name} ${money(total, value!.sample)}`);
 			lines.push(shown.join(' · ') + (value.places.length > 4 ? ` · ${value.places.length - 4} more` : ''));
 		}
-		if (value) lines.push(`${value.priced.toLocaleString()} of ${count(value.sellable, 'sellable item')} priced, at the lowest price on the Market before Steam's fee`);
+		if (value) lines.push(`${value.priced.toLocaleString()} of ${count(value.sellable, 'sellable item')} priced, ${PRICE_NOTE}`);
 		if (valueNote) lines.push(valueNote);
 		else if (value) lines.push(`Counted ${new Date(valueDate).toLocaleString()}.`);
 		else lines.push('What everything here would list for on the Market. Big inventories take a while the first time.');
 		const about = value ? `${value.left ? 'At least' : 'About'} ${money(value.total, value.sample)}` : 'Inventory value';
 		valueText.replaceChildren(el('b', '', value ? `Inventory value: ${about.toLowerCase()}` : about), ...lines.map((line) => el('small', '', line)));
-		valueButton.textContent = counting ? 'Stop' : value?.left ? 'Continue' : value ? 'Count again' : 'Count value';
+		valueButton.textContent = counting?.what === 'all' ? 'Stop' : value?.left ? 'Continue' : value ? 'Count again' : 'Count value';
+		valueButton.disabled = counting?.what === 'spares';
+		drawSpares();
 	}
 
-	async function startCount(): Promise<void> {
-		const { signal } = (counting = new AbortController());
-		const show = (text: string, now?: Value) => {
-			if (signal.aborted) return;
-			valueNote = text;
-			keepValue(now);
+	/** The spares that can be sold, in the form the price list uses. */
+	const wantedSpares = (): Wanted[] =>
+		items().flatMap((item) => (item.hash && item.sellable?.length ? [{ appid: STEAM_APP, hash: item.hash, count: item.sellable.length }] : []));
+
+	function drawSpares(): void {
+		const wanted = wantedSpares();
+		sparesRow.hidden = !wanted.length;
+		const sum = spares && sumSpares(wanted, spares);
+		const known = spares && sum && sum.left < wanted.length ? { ...sum, sample: spares.sample } : undefined;
+		const lines: string[] = [];
+		if (known) lines.push(`${known.priced.toLocaleString()} of ${count(known.sellable, 'sellable spare')} priced, ${PRICE_NOTE}`);
+		if (sparesNote) lines.push(sparesNote);
+		else if (known) lines.push(`Priced ${new Date(sparesDate).toLocaleString()}.`);
+		else {
+			const minutes = Math.ceil((wanted.length * PRICE_PAUSE) / 60_000);
+			lines.push(`What your spares would list for on the Market. Takes up to about ${count(minutes, 'minute')}.`);
+		}
+		sparesText.replaceChildren(
+			el('b', '', known ? `Spares value: ${known.left ? 'at least' : 'about'} ${money(known.total, known.sample)}` : 'Spares value'),
+			...lines.map((line) => el('small', '', line)),
+		);
+		sparesButton.textContent = counting?.what === 'spares' ? 'Stop' : known?.left ? 'Continue' : known ? 'Price again' : 'Price spares';
+		sparesButton.disabled = counting?.what === 'all';
+		// Changed in place: building the list again would lose which copy comes next.
+		for (const one of grid.querySelectorAll<HTMLElement>('.sf-price')) one.textContent = priceText(one.dataset.hash!);
+	}
+
+	function priceText(hash: string): string {
+		const price = spares?.each[hash];
+		if (price === undefined) return '';
+		return price ? `${money(price, spares!.sample)} each` : 'None for sale';
+	}
+
+	/** Runs one count and shows how it goes. `work` gets a way to show progress. */
+	async function run(what: 'all' | 'spares', work: (signal: AbortSignal, show: (text: string) => void) => Promise<void>): Promise<void> {
+		if (counting) return;
+		const stop = new AbortController();
+		counting = { stop, what };
+		const note = (text: string) => {
+			if (what === 'all') valueNote = text;
+			else sparesNote = text;
 			drawValue();
 		};
-		const keepValue = (now?: Value) => {
-			if (!now) return;
-			[value, valueDate] = [now, Date.now()];
-			try {
-				localStorage.setItem(VALUE_STORE + first.steamId, JSON.stringify({ value, date: valueDate }));
-			} catch {
-				// Without room, the total is only shown until the page closes.
-			}
-		};
-		show('Looking for your inventories…');
+		let last = '';
 		try {
-			keepValue(await countValue(first.steamId, await account(), signal, show));
-			valueNote = '';
+			await work(stop.signal, (text) => void (stop.signal.aborted || note(text)));
 		} catch (error) {
 			if (!(error instanceof Stopped || error instanceof Trouble)) console.error('[Surplus Finder] Counting failed:', String(error));
-			valueNote = error instanceof Stopped ? 'Stopped. The prices found so far are kept.' : error instanceof Trouble ? error.message : 'Something went wrong. Try again later.';
+			last = error instanceof Stopped ? 'Stopped. The prices found so far are kept.' : error instanceof Trouble ? error.message : 'Something went wrong. Try again later.';
 		} finally {
 			counting = undefined;
-			drawValue();
+			note(last);
 		}
 	}
+
+	const countAll = () =>
+		run('all', async (signal, show) => {
+			const keepValue = (now?: Value) => {
+				if (!now) return;
+				[value, valueDate] = [now, Date.now()];
+				keep(VALUE_STORE, { value, date: valueDate });
+			};
+			show('Looking for your inventories…');
+			keepValue(
+				await countValue(first.steamId, await account(), signal, (text, now) => {
+					keepValue(now);
+					show(text);
+				}),
+			);
+		});
+
+	const countSpares = () =>
+		run('spares', async (signal, show) => {
+			const keepSpares = (now: SparePrices) => {
+				[spares, sparesDate] = [now, Date.now()];
+				keep(SPARES_STORE, { spares, date: sparesDate });
+			};
+			show('Getting ready…');
+			keepSpares(
+				await priceSpares(await account(), wantedSpares(), signal, (text, now) => {
+					keepSpares(now);
+					show(text);
+				}),
+			);
+		});
 
 	/**
 	 * Presses Steam's own Sell once Steam has selected the right copy. Steam's Sell button is a link like the one made
@@ -272,6 +357,11 @@ function build(inventories: HTMLElement, first: Shared): void {
 			button.append(image);
 		}
 		button.append(el('span', 'sf-count', `${item.spare} spare`), el('span', 'sf-name', item.name), el('span', '', item.game));
+		if (item.hash && item.sellable?.length) {
+			const price = el('span', 'sf-price', priceText(item.hash));
+			price.dataset.hash = item.hash;
+			button.append(price);
+		}
 		let next = 0;
 		button.onclick = () => {
 			sellRun++;
@@ -301,7 +391,7 @@ function build(inventories: HTMLElement, first: Shared): void {
 		if (!items().length) document.body.classList.remove('sf-spares');
 		const spares = items().reduce((sum, item) => sum + item.spare, 0);
 		const title = el('b', '', result ? (spares ? count(spares, 'spare item') : 'No spares found') : 'Find your spare items');
-		const old = result && !result.sets ? 'Check again to get Sell buttons and card sets.' : undefined;
+		const old = !result ? undefined : !result.sets ? 'Check again to get Sell buttons, prices and card sets.' : items().some((item) => item.sellable?.length && item.hash === undefined) ? 'Check again to get prices for your spares.' : undefined;
 		const detail = progress ?? (sellNote || undefined) ?? problem ?? note ?? old ?? (result ? `Checked ${new Date(result.date).toLocaleString()}. Check again after you sell or trade.` : 'Cards, backgrounds and emoticons you have more than once.');
 		text.replaceChildren(title, el('small', '', detail));
 		toggle.hidden = !items().length;
@@ -321,6 +411,7 @@ function build(inventories: HTMLElement, first: Shared): void {
 			nextCopy.clear();
 			setList.replaceChildren(...sets.map(setRow));
 			drawGrid();
+			drawSpares();
 		}
 	}
 
@@ -359,7 +450,8 @@ function build(inventories: HTMLElement, first: Shared): void {
 		if (item) void sell(item);
 	}
 
-	valueButton.onclick = () => (counting ? counting.abort() : void startCount());
+	valueButton.onclick = () => (counting ? counting.stop.abort() : void countAll());
+	sparesButton.onclick = () => (counting ? counting.stop.abort() : void countSpares());
 	setsButton.onclick = () => {
 		setsOpen = !setsOpen;
 		draw();

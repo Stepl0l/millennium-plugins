@@ -1,4 +1,4 @@
-// Adds up what an inventory would list for on the Community Market. It reads each of the user's own inventories and
+// Adds up what an inventory, or only its spares, would list for on the Community Market. For the inventory it reads each of the user's own inventories and
 // Steam's price for each kind of item, the same requests Steam's inventory page makes. Prices are kept for a day, so
 // a count that was stopped carries on where it was.
 
@@ -13,11 +13,21 @@ export interface Account {
 	currency: number;
 	country: string;
 }
-export interface Kind {
+/** Something to get a price for. */
+export interface Wanted {
 	appid: number;
+	/** Its name on the Market. */
 	hash: string;
 	count: number;
+}
+export interface Kind extends Wanted {
 	place: string;
+}
+export interface SparePrices {
+	/** The price of one, by Market name. 0 if nobody is selling it. */
+	each: Record<string, number>;
+	/** One of Steam's own price texts, to copy its currency style. */
+	sample: string;
 }
 export interface Value {
 	/** Inventories and their totals, highest first. */
@@ -36,7 +46,7 @@ export interface Value {
 
 const PAGE_SIZE = 2000;
 const PAGE_PAUSE = 1500;
-const PRICE_PAUSE = 3_100; // Steam allows about 20 of these a minute.
+export const PRICE_PAUSE = 3_100; // Steam allows about 20 of these a minute.
 const LIMIT_WAITS = [60_000, 120_000, 180_000];
 const KEEP_MS = 24 * 60 * 60 * 1000;
 const STORE = 'surplus-finder.prices.';
@@ -88,6 +98,54 @@ async function read(url: string, signal: AbortSignal, waits: number[], slowDown:
 	}
 }
 
+/** Steam's prices in the wallet's currency, kept between visits and shared by both counts. */
+function openPrices(account: Account) {
+	const store = STORE + account.currency;
+	const keyOf = (kind: Wanted) => `${kind.appid}/${kind.hash}`;
+	let saved: Saved & { sample?: any } = {};
+	try {
+		saved = JSON.parse(localStorage.getItem(store) ?? '{}') ?? {};
+	} catch {
+		// A damaged copy is replaced below.
+	}
+	const oldest = Date.now() - KEEP_MS;
+	let sample = typeof saved.sample === 'string' ? saved.sample : '';
+	const prices = new Map<string, [number, number]>(Object.entries(saved).filter(([, one]) => Array.isArray(one) && one[1] > oldest));
+
+	function keep(): void {
+		try {
+			localStorage.setItem(store, JSON.stringify({ ...Object.fromEntries(prices), sample }));
+		} catch {
+			// Without room, the prices are only asked for again next time.
+		}
+	}
+
+	return {
+		sample: () => sample,
+		/** 0 means nobody is selling it now; undefined means Steam has not answered yet. */
+		of: (kind: Wanted) => prices.get(keyOf(kind))?.[0],
+		/** Asks Steam for the prices that are missing. */
+		async get(kinds: Wanted[], signal: AbortSignal, show: (text: string) => void): Promise<void> {
+			// The kinds held most often first, so the total gets close early.
+			const wanted = kinds.filter((kind) => !prices.has(keyOf(kind))).sort((a, b) => b.count - a.count);
+			for (const [index, kind] of wanted.entries()) {
+				const minutes = Math.ceil(((wanted.length - index) * PRICE_PAUSE) / 60_000);
+				show(`Getting prices: ${index + 1} of ${wanted.length} kinds, about ${minutes} minute${minutes === 1 ? '' : 's'} left…`);
+				const query = new URLSearchParams({ country: account.country, currency: String(account.currency), appid: String(kind.appid), market_hash_name: kind.hash });
+				const reply = await read(`/market/priceoverview/?${query}`, signal, LIMIT_WAITS, (seconds) => show(`Steam asked to slow down. Carrying on in ${seconds} seconds…`));
+				const text = reply?.success ? (reply.lowest_price ?? reply.median_price ?? '') : undefined;
+				if (typeof text === 'string') {
+					// No listing at all counts as an answer: nobody is selling it now.
+					prices.set(keyOf(kind), [amount(text) ?? 0, Date.now()]);
+					if (!sample && amount(text) !== undefined) sample = text;
+					keep();
+				}
+				await pause(PRICE_PAUSE, signal);
+			}
+		},
+	};
+}
+
 export async function countValue(steamId: string, account: Account, signal: AbortSignal, show: (text: string, value?: Value) => void): Promise<Value> {
 	const kinds = new Map<string, Kind>();
 	let unsellable = 0;
@@ -119,23 +177,13 @@ export async function countValue(steamId: string, account: Account, signal: Abor
 		}
 	}
 
-	const store = STORE + account.currency;
-	let saved: Saved & { sample?: any } = {};
-	try {
-		saved = JSON.parse(localStorage.getItem(store) ?? '{}') ?? {};
-	} catch {
-		// A damaged copy is replaced below.
-	}
-	const oldest = Date.now() - KEEP_MS;
-	let sample = typeof saved.sample === 'string' ? saved.sample : '';
-	const prices = new Map<string, [number, number]>(Object.entries(saved).filter(([, one]) => Array.isArray(one) && one[1] > oldest));
-
+	const prices = openPrices(account);
 	function sum(): Value {
 		const places = new Map<string, number>();
-		const value: Value = { places: [], total: 0, priced: 0, sellable: 0, unsellable, left: 0, sample };
-		for (const [key, kind] of kinds) {
+		const value: Value = { places: [], total: 0, priced: 0, sellable: 0, unsellable, left: 0, sample: prices.sample() };
+		for (const kind of kinds.values()) {
 			value.sellable += kind.count;
-			const price = prices.get(key)?.[0];
+			const price = prices.of(kind);
 			if (price === undefined) value.left++;
 			if (!price) continue;
 			value.priced += kind.count;
@@ -145,29 +193,31 @@ export async function countValue(steamId: string, account: Account, signal: Abor
 		value.places = [...places].map(([name, total]) => ({ name, total })).sort((a, b) => b.total - a.total);
 		return value;
 	}
-	function keep(): void {
-		try {
-			localStorage.setItem(store, JSON.stringify({ ...Object.fromEntries(prices), sample }));
-		} catch {
-			// Without room, the prices are only asked for again next time.
-		}
-	}
-
-	// The kinds held most often first, so the total gets close early.
-	const wanted = [...kinds].filter(([key]) => !prices.has(key)).sort((a, b) => b[1].count - a[1].count);
-	for (const [index, [key, kind]] of wanted.entries()) {
-		const minutes = Math.ceil(((wanted.length - index) * PRICE_PAUSE) / 60_000);
-		show(`Getting prices: ${index + 1} of ${wanted.length} kinds, about ${minutes} minute${minutes === 1 ? '' : 's'} left…`, sum());
-		const query = new URLSearchParams({ country: account.country, currency: String(account.currency), appid: String(kind.appid), market_hash_name: kind.hash });
-		const reply = await read(`/market/priceoverview/?${query}`, signal, LIMIT_WAITS, (seconds) => show(`Steam asked to slow down. Carrying on in ${seconds} seconds…`, sum()));
-		const text = reply?.success ? (reply.lowest_price ?? reply.median_price ?? '') : undefined;
-		if (typeof text === 'string') {
-			// No listing at all counts as an answer: nobody is selling it now.
-			prices.set(key, [amount(text) ?? 0, Date.now()]);
-			if (!sample && amount(text) !== undefined) sample = text;
-			keep();
-		}
-		await pause(PRICE_PAUSE, signal);
-	}
+	await prices.get([...kinds.values()], signal, (text) => show(text, sum()));
 	return sum();
+}
+
+/** Gets a price for each kind of spare. `count` is how many of it can be sold. */
+export async function priceSpares(account: Account, spares: Wanted[], signal: AbortSignal, show: (text: string, prices: SparePrices) => void): Promise<SparePrices> {
+	const prices = openPrices(account);
+	const found = (): SparePrices => {
+		const each = spares.map((kind) => [kind.hash, prices.of(kind)] as const).filter(([, price]) => price !== undefined);
+		return { each: Object.fromEntries(each) as Record<string, number>, sample: prices.sample() };
+	};
+	await prices.get(spares, signal, (text) => show(text, found()));
+	return found();
+}
+
+/** Adds up the spares that have a price. */
+export function sumSpares(spares: Wanted[], { each }: SparePrices): { total: number; priced: number; sellable: number; left: number } {
+	const sum = { total: 0, priced: 0, sellable: 0, left: 0 };
+	for (const { hash, count } of spares) {
+		const price = each[hash];
+		sum.sellable += count;
+		if (price === undefined) sum.left++;
+		if (!price) continue;
+		sum.priced += count;
+		sum.total += price * count;
+	}
+	return sum;
 }

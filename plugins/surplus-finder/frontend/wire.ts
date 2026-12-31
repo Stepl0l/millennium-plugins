@@ -54,6 +54,7 @@ const DESCRIPTION: Schema = {
 	6: ['icon_url', 'readString'],
 	9: ['tradable', 'readBool'],
 	14: ['name', 'readString'],
+	18: ['market_hash_name', 'readString'],
 	25: ['marketable', 'readBool'],
 	26: ['tags', TAG, true],
 	28: ['market_fee_app', 'readInt32'],

@@ -7,7 +7,7 @@ import { RequestMessage, ResponseMessage } from './wire';
 const w = window as any;
 
 /** Must match backend/main.lua and millennium.toml. */
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 const APP = 753; // Steam's own items…
 const CONTEXT = 6; // …of the community kind: cards, backgrounds, emoticons.
